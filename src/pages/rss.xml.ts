@@ -19,7 +19,7 @@ export const GET: APIRoute = async () => {
 
   const items = articles
     .map((article) => {
-      const link = `${site}/insights/${encodeURIComponent(article.slug)}`;
+      const link = `${site}/pulse/${encodeURIComponent(article.slug)}`;
       const parsedDate = new Date(`${article.date} UTC`);
       const pubDate = Number.isNaN(parsedDate.getTime())
         ? new Date().toUTCString()
@@ -39,7 +39,7 @@ export const GET: APIRoute = async () => {
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>Synerge Pulse — Synerge Health</title>
-    <link>${site}/insights</link>
+    <link>${site}/pulse</link>
     <atom:link href="${site}/rss.xml" rel="self" type="application/rss+xml"/>
     <description>Insights on healthcare, clinical AI, pharmacy systems, and venture building from Synerge Health.</description>
     <language>en</language>

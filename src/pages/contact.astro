@@ -1,24 +1,29 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { PageHero } from '@/components/layout/PageHero';
 import { ContactForm } from '@/components/forms/ContactForm';
 ---
 
 <BaseLayout
   title="Contact Us — Synerge Health"
-  description="Get in touch with the Synerge Health venture studio team."
+  description="Contact Synerge Health about healthtech venture building, partnerships, or operator research for pharmacies, suppliers, labs and clinics in Africa."
   currentPath="/contact"
 >
   <main class="flex-1">
-    <PageHero
-      eyebrow="Contact Us"
-      title="Let's start a conversation."
-      description="Have a question about our founder programme, studio approach, or investor enquiries? Get in touch."
-    />
+    <section class="pt-36 pb-14 bg-[#060B09]">
+      <div class="container mx-auto px-6 sm:px-8 md:px-16 space-y-4">
+        <p class="label-mono">Contact Us</p>
+        <h1 class="font-display font-bold text-4xl sm:text-5xl md:text-6xl text-[#F8FAFC] leading-[1.08] max-w-3xl">
+          Let&rsquo;s start a conversation.
+        </h1>
+        <p class="text-base sm:text-lg text-[#C2D1CB] leading-relaxed max-w-2xl">
+          Have a question about our founder programme, studio approach, or investor enquiries? Get in touch.
+        </p>
+      </div>
+    </section>
 
-    <section class="py-40 bg-[#060B09] border-t border-[rgba(43,224,176,0.06)]">
-      <div class="container mx-auto px-8 md:px-16">
-        <div class="grid md:grid-cols-[1fr_1.6fr] gap-24 items-start">
+    <section class="py-16 pb-24 bg-[#0D1815] border-t border-white/[0.08]">
+      <div class="container mx-auto px-6 sm:px-8 md:px-16">
+        <div class="grid md:grid-cols-[1fr_1.6fr] gap-12 lg:gap-20 items-start">
           <div class="space-y-12">
             <p class="label-mono">Get in touch</p>
 

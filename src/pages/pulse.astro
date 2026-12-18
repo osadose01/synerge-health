@@ -1,0 +1,18 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { InsightsPageContent } from '@/components/pages/InsightsPageContent';
+import { env } from 'cloudflare:workers';
+import { getAllArticles } from '@/lib/server/articles';
+
+export const prerender = false;
+
+const allArticles = await getAllArticles(env?.FORM_DB);
+---
+
+<BaseLayout
+  title="Synerge Pulse — Healthtech & Healthcare Operations"
+  description="Synerge Pulse: practical analysis on pharmacy economics, pharma supply chains, diagnostics, and clinical operations across Nigeria and Africa."
+  currentPath="/pulse"
+>
+  <InsightsPageContent articles={allArticles} client:load />
+</BaseLayout>

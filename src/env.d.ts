@@ -2,6 +2,7 @@
 
 interface CloudflareEnv {
   FORM_DB: D1Database;
+  MEDIA?: R2Bucket;
   FORM_RATE_LIMITER: RateLimit;
   RESEND_API_KEY?: string;
   FORM_FROM_EMAIL: string;

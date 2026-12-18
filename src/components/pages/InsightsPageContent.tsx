@@ -5,7 +5,13 @@ import { PageHero } from "@/components/layout/PageHero";
 import { ArrowUpRight, Search, X } from "lucide-react";
 import { ARTICLES } from "@/data/articles";
 
-export function InsightsPageContent({ articles = ARTICLES }: { articles?: typeof ARTICLES }) {
+export function InsightsPageContent({
+  articles = ARTICLES,
+  embedded = false,
+}: {
+  articles?: typeof ARTICLES;
+  embedded?: boolean;
+}) {
   const [activeCategory, setActiveCategory] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState<string>("");
 
@@ -28,18 +34,11 @@ export function InsightsPageContent({ articles = ARTICLES }: { articles?: typeof
     });
   }, [activeCategory, articles, searchQuery]);
 
-  return (
-    <main className="flex-1">
-      <PageHero
-        eyebrow="Synerge Insights"
-        title="Insights on healthtech and venture building."
-        description="Short perspectives from the Synerge Health team on healthcare, technology, and venture building."
-      />
-
+  const content = (
       <section className="py-16 md:py-24 bg-[#060B09] border-t border-white/[0.08]">
         <div className="container mx-auto px-6 sm:px-8 md:px-16">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-12 pb-8 border-b border-white/[0.08]">
-            <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter articles by category">
+            <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-full bg-[#0D1815] border border-white/[0.08]" role="group" aria-label="Filter articles by category">
               {categories.map((category) => {
                 const isActive = activeCategory === category;
                 return (
@@ -48,10 +47,10 @@ export function InsightsPageContent({ articles = ARTICLES }: { articles?: typeof
                     type="button"
                     aria-pressed={isActive}
                     onClick={() => setActiveCategory(category)}
-                    className={`px-4 py-2 rounded-full font-mono text-xs uppercase tracking-wider transition-all duration-300 ${
+                    className={`px-4 py-1.5 rounded-full font-mono text-xs tracking-wide transition-colors duration-200 ${
                       isActive
-                        ? "bg-[#2BE0B0] text-[#060B09] font-bold shadow-[0_0_20px_rgba(43,224,176,0.3)]"
-                        : "bg-[#0D1815] text-[#8FA39A] border border-white/[0.08] hover:border-[#2BE0B0]/40 hover:text-[#F8FAFC]"
+                        ? "bg-[#1A2B24] text-[#F8FAFC] font-semibold border border-white/[0.12]"
+                        : "text-[#8FA39A] border border-transparent hover:text-[#F8FAFC]"
                     }`}
                   >
                     {category}
@@ -97,9 +96,19 @@ export function InsightsPageContent({ articles = ARTICLES }: { articles?: typeof
                 {filteredArticles.map((article) => (
                   <article key={article.slug} className="border-r border-b border-white/[0.08]">
                     <a
-                      href={`/insights/${article.slug}/`}
+                      href={`/pulse/${article.slug}`}
                       className="group flex h-full flex-col justify-between min-h-[280px] p-7 bg-[#0D1815] hover:bg-[#13231F] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#2BE0B0] transition-colors relative overflow-hidden"
                     >
+                      {article.coverImageKey && (
+                        <img
+                          src={`/media/${article.coverImageKey}`}
+                          alt={article.coverImageAlt || article.title}
+                          width={600}
+                          height={315}
+                          loading="lazy"
+                          className="w-full rounded-xl mb-5 border border-white/[0.06] object-cover aspect-[1200/630]"
+                        />
+                      )}
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.15em] text-[#A5B8B0] group-hover:text-[#2BE0B0] transition-colors">
                           {article.category}
@@ -126,6 +135,18 @@ export function InsightsPageContent({ articles = ARTICLES }: { articles?: typeof
           </div>
         </div>
       </section>
+  );
+
+  if (embedded) return content;
+
+  return (
+    <main className="flex-1">
+      <PageHero
+        eyebrow="Synerge Pulse"
+        title="Insights on African healthcare economics."
+        description="Short perspectives from the Synerge Health team on healthcare, technology, and venture building."
+      />
+      {content}
     </main>
   );
 }

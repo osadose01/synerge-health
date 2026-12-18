@@ -1,9 +1,8 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { PageHero } from '@/components/layout/PageHero';
 import { ApplyForm } from '@/components/forms/ApplyForm';
 import { AccordionItem } from '@/components/ui/AccordionItem';
-import { FounderComparisonMatrix } from '@/components/ui/FounderComparisonMatrix';
+import { ArrowDown } from 'lucide-react';
 
 const FAQS = [
   {
@@ -11,7 +10,7 @@ const FAQS = [
     a: "There is no published standard equity rate. Any equity, funding, or studio support terms are agreed in writing with the founder before an engagement begins. Submitting an application does not commit either party.",
   },
   {
-    q: "Do I need a co-founder or an existing MVP?",
+    q: "Do I need a co-founder or a working prototype?",
     a: "No. We accept applications from solo founders and pre-product teams. We look for a clear understanding of a clinical or market need and the ability to test and develop a solution.",
   },
   {
@@ -25,12 +24,12 @@ const FAQS = [
 ];
 
 const JOURNEY = [
-  { step: "01", phase: "Intake", desc: "Discuss the problem, founder goals, market context, and how the studio can help." },
-  { step: "02", phase: "Validation", desc: "Test customer needs, clinical context, and business assumptions with relevant users and partners." },
-  { step: "03", phase: "Proposal", desc: "Set the scope, responsibilities, and commercial terms together." },
-  { step: "04", phase: "Build", desc: "Build and test the product with relevant users and partners." },
-  { step: "05", phase: "Launch", desc: "Plan a responsible route to market, including any required clinical, regulatory, and operational readiness." },
-  { step: "06", phase: "Growth", desc: "Review progress and consider appropriate partnership, financing, or market-expansion options." },
+  { phase: "Intake", desc: "Discuss the problem, founder goals, market context, and how the studio can help." },
+  { phase: "Validation", desc: "Test customer needs, clinical context, and business assumptions with relevant users and partners." },
+  { phase: "Proposal", desc: "Set the scope, responsibilities, and commercial terms together." },
+  { phase: "Build", desc: "Build and test the product with relevant users and partners." },
+  { phase: "Launch", desc: "Plan a responsible route to market, including any required clinical, regulatory, and operational readiness." },
+  { phase: "Growth", desc: "Review progress and consider appropriate partnership, financing, or market-expansion options." },
 ];
 ---
 
@@ -40,43 +39,54 @@ const JOURNEY = [
   currentPath="/founders"
 >
   <main class="flex-1">
-    <PageHero
-      eyebrow="Founder Programme"
-      title="Build healthtech ventures for African markets."
-      description="Share your idea with the studio. We work with founders on validation, product development, operations, and partnership planning."
-    />
-
-    <!-- Programme Journey -->
-    <section class="py-28 md:py-40 bg-[#060B09] border-t border-white/[0.08]">
-      <div class="container mx-auto px-8 md:px-16">
-        <div class="grid md:grid-cols-[1fr_1.6fr] gap-12 md:gap-24 items-start">
-          <h2 class="label-mono">Programme Journey</h2>
-          <div>
-            <div class="space-y-0 border border-white/[0.12] rounded-2xl overflow-hidden bg-[#0D1815]">
-              {JOURNEY.map((item, i) => (
-                <div
-                  class={`flex gap-8 p-8 ${i < JOURNEY.length - 1 ? "border-b border-white/[0.08]" : ""}`}
-                >
-                  <span class="font-mono text-xs text-[#2BE0B0] font-semibold">{item.step}</span>
-                  <div>
-                    <h3 class="font-display font-semibold text-lg text-[#F8FAFC] mb-2">{item.phase}</h3>
-                    <p class="text-sm text-[#C2D1CB] leading-relaxed">{item.desc}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+    <section class="pt-36 pb-14 bg-[#060B09]">
+      <div class="container mx-auto px-6 sm:px-8 md:px-16 space-y-4">
+        <p class="label-mono">Founder Programme</p>
+        <h1 class="font-display font-bold text-4xl sm:text-5xl md:text-6xl text-[#F8FAFC] leading-[1.08] max-w-3xl">
+          Co-build a healthtech company with us.
+        </h1>
+        <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
+          <p class="text-base sm:text-lg text-[#C2D1CB] leading-relaxed max-w-2xl">
+            Share your idea with the studio. We work with founders on validation, product development, operations, and partnership planning.
+          </p>
+          <a
+            href="#apply"
+            class="shrink-0 inline-flex items-center gap-1.5 font-mono text-xs text-[#2BE0B0] hover:text-[#5FF5CC] transition-colors uppercase tracking-wider"
+          >
+            Apply below <ArrowDown className="w-4 h-4" />
+          </a>
         </div>
       </div>
     </section>
 
-    <!-- Studio Model Comparison Matrix Island -->
-    <FounderComparisonMatrix />
+    <!-- Programme Journey -->
+    <section class="py-20 bg-[#0D1815] border-t border-white/[0.08]">
+      <div class="container mx-auto px-6 sm:px-8 md:px-16 space-y-10">
+        <div class="max-w-2xl space-y-3">
+          <p class="label-mono">Programme Journey</p>
+          <h2 class="font-display font-bold text-2xl sm:text-3xl md:text-4xl text-[#F8FAFC] leading-[1.15]">
+            Six stages from intake to scale
+          </h2>
+          <p class="text-sm text-[#8FA39A] leading-relaxed">
+            Every collaboration is scoped around clinical reality, clear milestones, and mutual commercial terms.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {JOURNEY.map((item) => (
+            <article class="p-6 rounded-2xl border border-white/[0.1] bg-[#060B09] space-y-2.5">
+              <h3 class="font-display font-semibold text-lg text-[#F8FAFC]">{item.phase}</h3>
+              <p class="text-xs sm:text-sm text-[#8FA39A] leading-[1.7]">{item.desc}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
 
     <!-- Application Form Section Island -->
-    <section id="apply" class="py-28 md:py-40 bg-[#0D1815] border-t border-white/[0.08]">
-      <div class="container mx-auto px-8 md:px-16">
-        <div class="max-w-2xl mx-auto text-center mb-16 space-y-4">
+    <section id="apply" class="py-20 bg-[#060B09] border-t border-white/[0.08]">
+      <div class="container mx-auto px-6 sm:px-8 md:px-16">
+        <div class="max-w-2xl mx-auto text-center mb-14 space-y-4">
           <p class="label-mono">Founder applications</p>
           <h2 class="font-display font-bold text-3xl md:text-5xl text-[#F8FAFC]">
             Apply as a Founder
@@ -93,13 +103,21 @@ const JOURNEY = [
     </section>
 
     <!-- FAQs -->
-    <section class="py-28 md:py-40 bg-[#060B09] border-t border-white/[0.08]">
-      <div class="container mx-auto px-8 md:px-16">
-        <div class="grid md:grid-cols-[1fr_1.6fr] gap-12 md:gap-24 items-start">
-          <h2 class="label-mono">Frequently Asked</h2>
+    <section class="py-20 bg-[#0D1815] border-t border-white/[0.08]">
+      <div class="container mx-auto px-6 sm:px-8 md:px-16">
+        <div class="grid lg:grid-cols-[1fr_1.6fr] gap-10 lg:gap-20 items-start">
+          <div class="lg:sticky lg:top-28 space-y-3">
+            <p class="label-mono">Frequently Asked</p>
+            <h2 class="font-display font-bold text-2xl sm:text-3xl text-[#F8FAFC] leading-[1.15]">
+              Questions founders ask most
+            </h2>
+            <p class="text-sm text-[#8FA39A] leading-relaxed">
+              Clear answers on terms, geography, stage, and how our team reviews every application.
+            </p>
+          </div>
           <div class="space-y-4">
             {FAQS.map((faq) => (
-              <AccordionItem client:visible question={faq.q} answer={faq.a} />
+              <AccordionItem client:load question={faq.q} answer={faq.a} />
             ))}
           </div>
         </div>

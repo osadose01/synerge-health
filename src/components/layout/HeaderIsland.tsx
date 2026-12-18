@@ -11,7 +11,7 @@ const NAV_LINKS = [
   { name: "Portfolio", href: "/portfolio" },
   { name: "Founders", href: "/founders" },
   { name: "Investors", href: "/investors" },
-  { name: "Insights", href: "/insights" },
+  { name: "Pulse", href: "/pulse" },
 ];
 
 export function HeaderIsland({ currentPath = "/" }: { currentPath?: string }) {

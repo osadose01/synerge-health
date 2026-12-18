@@ -29,8 +29,8 @@ const organizationStructuredData = {
   name: "Synerge Health",
   url: "https://synergehealth.com",
   logo: "https://synergehealth.com/brand/logo-icon.png",
-  description: "A healthtech venture studio working with founders to build healthcare ventures for African markets.",
-  sameAs: ["https://linkedin.com/company/synergehealth", "https://x.com/synergehealth"],
+  description: "A healthtech venture studio working with founders and publishing operator research across African pharmacies, suppliers, labs, and clinics.",
+  sameAs: ["https://www.linkedin.com/company/synerge-health/", "https://x.com/synergehealthng"],
 };
 ---
 
@@ -67,21 +67,43 @@ const organizationStructuredData = {
     <meta property="og:image:height" content="630" />
 
     <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content={canonicalURL} />
-    <meta property="twitter:title" content={title} />
-    <meta property="twitter:description" content={description} />
-    <meta property="twitter:image" content={socialImageURL} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@synergehealthng" />
+    <meta name="twitter:url" content={canonicalURL} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={socialImageURL} />
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem("synerge-theme");
+          const prefersLight = window.matchMedia("(prefers-color-scheme: light)").matches;
+          const theme = saved === "light" || saved === "dark" ? saved : (prefersLight ? "light" : "dark");
+          const root = document.documentElement;
+          root.classList.toggle("light", theme === "light");
+          root.classList.toggle("dark", theme === "dark");
+          root.dataset.theme = theme;
+          const meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute("content", theme === "light" ? "#F8FAFC" : "#060B09");
+        } catch {}
+      })();
+    </script>
     <script is:inline type="application/ld+json" set:html={JSON.stringify(organizationStructuredData).replace(/</g, '\\u003c')} />
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
   </head>
   <body class="min-h-screen bg-[#060B09] text-[#F8FAFC] flex flex-col font-sans antialiased selection:bg-[#2BE0B0]/20 selection:text-[#2BE0B0]">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-full focus:bg-[#2BE0B0] focus:text-[#060B09] focus:font-mono focus:text-xs focus:font-bold"
+    >
+      Skip to content
+    </a>
     <!-- Ambient institutional background grid and vignette -->
     <div class="fixed inset-0 hidden sm:block bg-dot-grid opacity-30 pointer-events-none z-0"></div>
 
     <Header currentPath={currentPath} />
 
-    <div class="relative z-10 flex-1 flex flex-col">
+    <div id="main-content" tabindex="-1" class="relative z-10 flex-1 flex flex-col">
       <slot />
     </div>
 

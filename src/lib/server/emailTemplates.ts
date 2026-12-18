@@ -5,7 +5,7 @@ export interface WelcomeEmailOptions {
 
 export function renderWelcomeEmailHtml(options: WelcomeEmailOptions): string {
   const siteUrl = options.siteUrl || "https://synergehealth.com";
-  const insightsUrl = `${siteUrl.replace(/\/$/, "")}/insights`;
+  const insightsUrl = `${siteUrl.replace(/\/$/, "")}/pulse`;
   const logoUrl = `${siteUrl.replace(/\/$/, "")}/brand/logo-primary.png`;
   const privacyUrl = `${siteUrl.replace(/\/$/, "")}/privacy`;
 
@@ -117,7 +117,7 @@ export function renderWelcomeEmailText(options: WelcomeEmailOptions): string {
 
 You are now subscribed to Synerge Pulse. We share periodic briefings on healthtech venture building, digital infrastructure, clinical diagnostics, and pharmacy systems for African markets.
 
-Explore our latest insights: ${siteUrl.replace(/\/$/, "")}/insights
+Explore our latest insights: ${siteUrl.replace(/\/$/, "")}/pulse
 
 The Synerge Health Team
 Africa's Healthtech Venture Studio

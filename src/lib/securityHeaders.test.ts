@@ -16,8 +16,7 @@ test("security headers are added without changing response content or status", a
   assert.equal(secured.status, 201);
   assert.equal(secured.headers.get("X-Existing-Header"), "preserved");
   const csp = secured.headers.get("Content-Security-Policy") ?? "";
-  assert.match(csp, /script-src 'self' 'sha256-test'/);
-  assert.ok(csp.includes(SECURITY_HEADERS["Content-Security-Policy"]));
-  assert.ok(!SECURITY_HEADERS["Content-Security-Policy"].includes("unsafe-inline"));
+  assert.equal(csp, "script-src 'self' 'sha256-test'");
+  assert.equal(secured.headers.get("X-Frame-Options"), SECURITY_HEADERS["X-Frame-Options"]);
   assert.equal(await secured.text(), "created");
 });

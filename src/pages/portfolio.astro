@@ -1,68 +1,86 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { PageHero } from '@/components/layout/PageHero';
 import { ArrowUpRight } from 'lucide-react';
 
 const PORTFOLIO_ITEMS = [
   {
-    eyebrow: "Portfolio information",
-    title: "Portfolio company information",
-    description: "We do not publish portfolio company names on this page. Contact us for more information about our venture-building work.",
-    href: "/contact",
-    link: "Contact the studio",
+    eyebrow: "Retail Pharmacy",
+    stage: "Active Build",
+    title: "Community Pharmacy Operating System",
+    description:
+      "Offline-resilient dispensing, expiry-first batch control, till reconciliation, and clinical workflow software built for community pharmacies.",
+    tags: ["Offline POS", "Expiry Control", "Clinical Triage"],
   },
   {
-    eyebrow: "Anonymised example",
-    title: "Pharmacy management system",
-    description: "Synerge supported venture validation and product development. Company details are withheld for confidentiality.",
-    href: "/contact",
-    link: "Discuss venture building",
+    eyebrow: "B2B Supply Chain",
+    stage: "Active Build",
+    title: "Wholesale Pharma Supply & Credit Platform",
+    description:
+      "B2B ordering, depot-level inventory visibility, invoice reconciliation, and credit management connecting pharmaceutical suppliers to retail pharmacies.",
+    tags: ["B2B Procurement", "Trade Credit", "Depot Inventory"],
   },
   {
-    eyebrow: "Founder applications",
-    title: "Share a healthcare problem worth solving.",
-    description: "Founders can apply to the Synerge Health Founder Programme. Our team reviews each application for programme fit.",
-    href: "/founders#apply",
-    link: "Explore the founder programme",
-  },
-  {
-    eyebrow: "Investor enquiries",
-    title: "Start a conversation with our team.",
-    description: "Investors and partners can contact us to discuss Synerge Health's venture-building approach and current ventures.",
-    href: "/investors",
-    link: "Investor information",
+    eyebrow: "Consumer Access",
+    stage: "Pilot Stage",
+    title: "Guided Triage & Pharmacy Discovery",
+    description:
+      "Patient-facing clinical triage and verified pharmacy fulfillment connecting walk-in and digital demand to licensed pharmacies.",
+    tags: ["Guided Triage", "Click & Collect", "Verified Access"],
   },
 ];
 ---
 
 <BaseLayout
-  title="Portfolio & Founder Programme — Synerge Health"
-  description="Learn about Synerge Health's venture-building approach and how founders and investors can connect with the studio."
+  title="Portfolio — Synerge Health"
+  description="Explore the anonymised healthcare infrastructure ventures Synerge Health is building across retail pharmacy, B2B supply chains, and patient access."
   currentPath="/portfolio"
 >
   <main class="flex-1">
-    <PageHero
-      eyebrow="Portfolio"
-      title="Building healthcare ventures with founders."
-      description="We work with founders on healthcare technology designed for the needs and operating realities of their markets."
-    />
+    <section class="pt-36 pb-14 bg-[#060B09]">
+      <div class="container mx-auto px-6 sm:px-8 md:px-16 space-y-4">
+        <p class="label-mono">Portfolio</p>
+        <h1 class="font-display font-bold text-4xl sm:text-5xl md:text-6xl text-[#F8FAFC] leading-[1.08] max-w-3xl">
+          Healthcare infrastructure ventures.
+        </h1>
+        <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
+          <p class="text-base sm:text-lg text-[#C2D1CB] leading-relaxed max-w-2xl">
+            Selected anonymised venture focus areas across pharmacy operations, wholesale distribution, and patient access.
+          </p>
+          <a
+            href="/contact"
+            class="shrink-0 inline-flex items-center gap-1.5 font-mono text-xs text-[#2BE0B0] hover:text-[#5FF5CC] transition-colors uppercase tracking-wider"
+          >
+            Request a studio briefing <ArrowUpRight className="w-4 h-4" />
+          </a>
+        </div>
+      </div>
+    </section>
 
-    <section class="py-20 md:py-40 bg-[#060B09] border-t border-[rgba(43,224,176,0.06)]">
+    <section class="py-16 pb-24 bg-[#0D1815] border-t border-white/[0.08]">
       <div class="container mx-auto px-6 sm:px-8 md:px-16">
-        <div class="grid md:grid-cols-[1fr_1.6fr] gap-10 md:gap-24 items-start">
-          <p class="label-mono">Portfolio & programme</p>
-          <div class="grid sm:grid-cols-2 gap-0 border border-[rgba(43,224,176,0.12)] rounded-2xl overflow-hidden bg-[#0D1815]">
-            {PORTFOLIO_ITEMS.map((item, index) => (
-              <article class={`p-6 sm:p-8 space-y-4 ${index < 2 ? "border-b border-[rgba(43,224,176,0.12)]" : ""} ${index % 2 === 0 ? "sm:border-r border-[rgba(43,224,176,0.12)]" : ""}`}>
-                <p class="label-mono text-[10px]">{item.eyebrow}</p>
-                <h2 class="font-display font-semibold text-base text-[#F2F6F4]">{item.title}</h2>
-                <p class="text-xs text-[#8FA39A] leading-relaxed">{item.description}</p>
-                <a href={item.href} class="inline-flex items-center gap-1.5 font-mono text-xs text-[#2BE0B0] hover:underline pt-2">
-                  {item.link} <ArrowUpRight className="w-3.5 h-3.5" />
-                </a>
-              </article>
-            ))}
-          </div>
+        <div class="grid md:grid-cols-3 gap-6">
+          {PORTFOLIO_ITEMS.map((item) => (
+            <article class="p-7 rounded-2xl border border-white/[0.1] bg-[#060B09] flex flex-col justify-between space-y-6">
+              <div class="space-y-4">
+                <div class="flex items-center justify-between gap-2">
+                  <p class="label-mono text-[10px]">{item.eyebrow}</p>
+                  <span class="px-2.5 py-1 rounded-full border border-white/[0.1] bg-[#0D1815] font-mono text-[10px] uppercase tracking-wider text-[#C2D1CB]">
+                    {item.stage}
+                  </span>
+                </div>
+                <h2 class="font-display font-semibold text-lg text-[#F2F6F4] leading-snug">{item.title}</h2>
+                <p class="text-xs text-[#8FA39A] leading-[1.8]">{item.description}</p>
+              </div>
+
+              <div class="pt-4 border-t border-white/[0.06] flex flex-wrap gap-2">
+                {item.tags.map((tag) => (
+                  <span class="px-2.5 py-1 rounded-full border border-white/[0.08] bg-[#0D1815] font-mono text-[10px] text-[#8FA39A]">
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </article>
+          ))}
         </div>
       </div>
     </section>

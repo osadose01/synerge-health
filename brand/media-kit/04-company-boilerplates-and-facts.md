@@ -50,8 +50,8 @@
 
 | Venture | Category | One-Line Summary |
 | :--- | :--- | :--- |
-| **Metis POS** (`metis`, *from Synerge Health*) | Retail Pharmacy Operating System | Offline-first pharmacy point-of-sale, FEFO batch & expiry control, NAFDAC/PCN compliance, HMO split-billing, and Nigerian financial accounting. |
-| **Mercure Supplier OS** (`mercure`, *from Synerge Health*) | B2B Wholesale Distribution Rails | High-velocity wholesale distribution platform uniting B2B purchase orders, MOQ/rebates, Net 30 trade credit, field-sales territories, and `2°C–8°C` cold-chain telemetry. |
+| **Metis POS** (`metis`, *from Synerge Health*) | Retail Pharmacy Operating System | Offline-first pharmacy point-of-sale, batch & expiry control, NAFDAC/PCN compliance, HMO split-billing, and Nigerian financial accounting. |
+| **Mercure Supplier OS** (`mercure`, *from Synerge Health*) | B2B Wholesale Distribution Rails | High-velocity wholesale distribution platform uniting B2B purchase orders, tiered pricing, supplier credit management, field-sales territories, and cold-chain telemetry. |
 
 ---
 

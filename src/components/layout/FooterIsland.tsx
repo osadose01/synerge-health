@@ -58,7 +58,7 @@ export function FooterIsland() {
             {/* Social */}
             <div className="flex items-center gap-3">
               <a
-                href="https://linkedin.com/company/synergehealth"
+                href="https://www.linkedin.com/company/synerge-health/"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="LinkedIn"
@@ -69,7 +69,7 @@ export function FooterIsland() {
                 </svg>
               </a>
               <a
-                href="https://x.com/synergehealth"
+                href="https://x.com/synergehealthng"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="X (Twitter)"
@@ -110,7 +110,6 @@ export function FooterIsland() {
               <li><a href="/portfolio" className="hover:text-[#F8FAFC] transition-colors">Portfolio Companies</a></li>
               <li><a href="/founders" className="hover:text-[#F8FAFC] transition-colors">Venture Studio Model</a></li>
               <li><a href="/founders#apply" className="hover:text-[#F8FAFC] transition-colors">Apply as Founder</a></li>
-              <li><a href="/insights" className="hover:text-[#F8FAFC] transition-colors">Synerge Insights</a></li>
               <li><a href="/investors" className="hover:text-[#F8FAFC] transition-colors">Investor Enquiries</a></li>
             </ul>
           </div>
@@ -120,9 +119,8 @@ export function FooterIsland() {
             <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#2BE0B0]">Studio</p>
             <ul className="space-y-2.5 text-sm text-[#8FA39A]">
               <li><a href="/about" className="hover:text-[#F8FAFC] transition-colors">About Us</a></li>
-              <li><a href="/services" className="hover:text-[#F8FAFC] transition-colors">Studio Services</a></li>
-              <li><a href="/events" className="hover:text-[#F8FAFC] transition-colors">Events</a></li>
-              <li><a href="/careers" className="hover:text-[#F8FAFC] transition-colors">Careers</a></li>
+              <li><a href="/pulse" className="hover:text-[#F8FAFC] transition-colors">Synerge Pulse</a></li>
+              <li><a href="/about#careers" className="hover:text-[#F8FAFC] transition-colors">Careers</a></li>
               <li><a href="/contact" className="hover:text-[#F8FAFC] transition-colors">Contact</a></li>
             </ul>
           </div>

@@ -10,7 +10,7 @@ export const GET: APIRoute = async () => {
 
   const urls = articles
     .map((article) => {
-      const loc = `${site}/insights/${encodeURIComponent(article.slug)}`;
+      const loc = `${site}/pulse/${encodeURIComponent(article.slug)}`;
       const parsed = new Date(`${article.date} UTC`);
       const lastmod = Number.isNaN(parsed.getTime())
         ? new Date().toISOString().slice(0, 10)

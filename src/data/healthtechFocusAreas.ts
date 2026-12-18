@@ -30,7 +30,7 @@ export const HEALTHTECH_FOCUS_AREAS: HealthtechFocusArea[] = [
   {
     id: "emr-interoperability",
     label: "Electronic Medical Records & Interoperability",
-    graphLabel: "EMR / Interop.",
+    graphLabel: "Patient records",
     pillar: "Health-system infrastructure",
     desc: "Digital patient records and systems that support clinical documentation, billing, and data exchange across care settings.",
     angle: 90,

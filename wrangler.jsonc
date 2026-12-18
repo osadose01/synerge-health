@@ -22,6 +22,12 @@
 			"migrations_dir": "migrations"
 		}
 	],
+	"r2_buckets": [
+		{
+			"binding": "MEDIA",
+			"bucket_name": "synerge-health-media"
+		}
+	],
 	"ratelimits": [
 		{
 			"name": "FORM_RATE_LIMITER",
@@ -50,6 +56,10 @@
 			"pattern": "synergehealth.com",
 			"zone_name": "synergehealth.com",
 			"custom_domain": true
+		},
+		{
+			"pattern": "www.synergehealth.com/*",
+			"zone_name": "synergehealth.com"
 		}
 	]
 }

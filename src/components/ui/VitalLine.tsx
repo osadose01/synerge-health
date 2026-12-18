@@ -44,7 +44,7 @@ const EDGES: [number, number][] = [
 export function VitalLine({
   mode = "ecg",
   className = "",
-  color = "#2BE0B0",
+  color = "var(--graph-accent)",
 }: VitalLineProps) {
   if (mode === "ecg") {
     return (

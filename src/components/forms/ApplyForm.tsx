@@ -134,7 +134,7 @@ export function ApplyForm() {
           >
             <option value="Idea" className="bg-[#0D1815] text-[#F2F6F4]">Idea / Insight Phase</option>
             <option value="Validation" className="bg-[#0D1815] text-[#F2F6F4]">Customer Discovery / Validation</option>
-            <option value="MVP" className="bg-[#0D1815] text-[#F2F6F4]">Early MVP / Pilot</option>
+            <option value="MVP" className="bg-[#0D1815] text-[#F2F6F4]">Early Prototype / Pilot</option>
             <option value="Revenue" className="bg-[#0D1815] text-[#F2F6F4]">Generating Revenue</option>
           </select>
         </div>

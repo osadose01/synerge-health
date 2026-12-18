@@ -1,6 +1,29 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { AboutPageContent } from '@/components/pages/AboutPageContent';
+
+const teamStructuredData = {
+  "@context": "https://schema.org",
+  "@type": "AboutPage",
+  mainEntity: {
+    "@type": "Organization",
+    name: "Synerge Health",
+    url: "https://synergehealth.com",
+    founder: {
+      "@type": "Person",
+      name: "Ed Osadolor",
+      jobTitle: "Founder",
+    },
+    member: [
+      { "@type": "Person", name: "Ed Osadolor", jobTitle: "Founder" },
+      { "@type": "Person", name: "Boma Enyinnaya", jobTitle: "Head of Operations" },
+      { "@type": "Person", name: "Uwa Osagie", jobTitle: "Head of Legal" },
+      { "@type": "Person", name: "Zina Ofomiyoan", jobTitle: "Head of Regulatory Affairs" },
+      { "@type": "Person", name: "Malcom Ovwighose", jobTitle: "Head of Design" },
+      { "@type": "Person", name: "Ezi Udeogalanya", jobTitle: "Head of Growth" },
+    ],
+  },
+};
 ---
 
 <BaseLayout
@@ -9,4 +32,5 @@ import { AboutPageContent } from '@/components/pages/AboutPageContent';
   currentPath="/about"
 >
   <AboutPageContent />
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(teamStructuredData).replace(/</g, '\\u003c')} />
 </BaseLayout>

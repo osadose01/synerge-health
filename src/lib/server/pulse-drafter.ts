@@ -16,29 +16,29 @@ const CURATED_FEEDS: FeedSource[] = [
     url: "https://articles.nigeriahealthwatch.com/feed/",
   },
   {
-    label: "Africa HealthTech & Digital Health",
+    label: "Africa Pharma, Supply Chain & Manufacturing",
     category: "Venture Building",
-    url: "https://news.google.com/rss/search?q=Africa+healthtech+OR+%22Nigeria+healthcare%22+OR+%22Africa+digital+health%22&hl=en-US&gl=US&ceid=US:en",
+    url: "https://news.google.com/rss/search?q=(pharmacy+OR+pharmaceutical+OR+%22supply+chain%22+OR+%22local+manufacturing%22)+(Nigeria+OR+Africa)&hl=en-US&gl=US&ceid=US:en",
   },
   {
     label: "Nigeria Pharma, NAFDAC & Drug Safety",
     category: "Policy",
-    url: "https://news.google.com/rss/search?q=NAFDAC+OR+%22Nigerian+pharmacy%22+OR+%22Nigeria+pharmaceutical%22+OR+%22drug+recall%22&hl=en-US&gl=US&ceid=US:en",
+    url: "https://news.google.com/rss/search?q=NAFDAC+OR+PCN+OR+%22Nigerian+pharmacy%22+OR+%22drug+recall%22+Nigeria&hl=en-US&gl=US&ceid=US:en",
   },
   {
-    label: "Africa Cold Chain & Diagnostics",
+    label: "Africa Diagnostics, Labs & Hospital Ops",
     category: "Clinical Ops",
-    url: "https://news.google.com/rss/search?q=%22cold+chain%22+Africa+OR+%22diagnostics%22+Africa+OR+%22medical+logistics%22+Nigeria&hl=en-US&gl=US&ceid=US:en",
+    url: "https://news.google.com/rss/search?q=(%22diagnostic+lab%22+OR+%22cold+chain%22+OR+%22hospital+operations%22+OR+%22laboratory%22)+(Nigeria+OR+Africa)&hl=en-US&gl=US&ceid=US:en",
   },
   {
-    label: "Emerging Market Digital Health",
+    label: "Emerging Market HealthTech & Pharmacy Tech",
     category: "Product",
-    url: "https://news.google.com/rss/search?q=%22digital+health%22+(Nigeria+OR+Kenya+OR+Ghana+OR+Rwanda+OR+India)&hl=en-US&gl=US&ceid=US:en",
+    url: "https://news.google.com/rss/search?q=(%22digital+health%22+OR+%22pharmacy+automation%22+OR+%22e-prescribing%22)+(Nigeria+OR+Kenya+OR+Ghana+OR+Rwanda+OR+India)&hl=en-US&gl=US&ceid=US:en",
   },
   {
-    label: "Applicable Clinical AI & Pharmacy Tech",
+    label: "Applicable Clinical AI & Healthcare Ops",
     category: "Product",
-    url: "https://news.google.com/rss/search?q=%22clinical+AI%22+OR+%22pharmacy+automation%22+OR+%22e-prescribing%22+OR+%22point-of-care+diagnostics%22&hl=en-US&gl=US&ceid=US:en",
+    url: "https://news.google.com/rss/search?q=%22clinical+AI%22+OR+%22point-of-care+diagnostics%22+OR+%22inventory+forecasting%22+healthcare&hl=en-US&gl=US&ceid=US:en",
   },
 ];
 
@@ -57,20 +57,32 @@ function decodeXmlEntities(text: string): string {
     .trim();
 }
 
-function extractFirstRssItem(xml: string): { title: string; link: string; summary: string } | null {
-  const itemMatch = xml.match(/<item\b[^>]*>([\s\S]*?)<\/item>/i);
-  if (!itemMatch) return null;
-  const item = itemMatch[1];
-  const titleMatch = item.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
-  const linkMatch = item.match(/<link[^>]*>([\s\S]*?)<\/link>/i);
-  const descMatch = item.match(/<description[^>]*>([\s\S]*?)<\/description>/i);
+interface RssSignal {
+  label: string;
+  category: string;
+  title: string;
+  link: string;
+  summary: string;
+}
 
-  const title = decodeXmlEntities(titleMatch?.[1] ?? "");
-  const link = decodeXmlEntities(linkMatch?.[1] ?? "");
-  const summary = decodeXmlEntities(descMatch?.[1] ?? "").slice(0, 1200);
+function extractRssItems(xml: string, maxItems = 3): Array<{ title: string; link: string; summary: string }> {
+  const items: Array<{ title: string; link: string; summary: string }> = [];
+  const itemMatches = xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi);
+  for (const match of itemMatches) {
+    if (items.length >= maxItems) break;
+    const item = match[1];
+    const titleMatch = item.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+    const linkMatch = item.match(/<link[^>]*>([\s\S]*?)<\/link>/i);
+    const descMatch = item.match(/<description[^>]*>([\s\S]*?)<\/description>/i);
 
-  if (!title || !/^https?:\/\//i.test(link)) return null;
-  return { title, link, summary };
+    const title = decodeXmlEntities(titleMatch?.[1] ?? "");
+    const link = decodeXmlEntities(linkMatch?.[1] ?? "");
+    const summary = decodeXmlEntities(descMatch?.[1] ?? "").slice(0, 500);
+
+    if (!title || !/^https?:\/\//i.test(link)) continue;
+    items.push({ title, link, summary });
+  }
+  return items;
 }
 
 interface GeneratedArticleDraft {
@@ -78,6 +90,7 @@ interface GeneratedArticleDraft {
   category: "Venture Building" | "Clinical Ops" | "Product" | "Policy";
   snippet: string;
   quote: string;
+  usedIndices?: number[];
   sections: Array<{
     heading: string;
     paragraphs: string[];
@@ -88,36 +101,47 @@ interface GeneratedArticleDraft {
 
 async function draftWithWorkersAi(
   ai: Ai,
-  source: { label: string; category: string; title: string; link: string; summary: string },
+  signals: RssSignal[],
 ): Promise<GeneratedArticleDraft | null> {
+  const signalList = signals
+    .map((s, i) => `[${i}] (${s.label}) ${s.title}\nSummary: ${s.summary}\nURL: ${s.link}`)
+    .join("\n\n");
+
   const prompt = `You are the editorial strategist for Synerge Health, writing for "Synerge Pulse".
-Audience: Nigerian and African community pharmacy owners, wholesale pharma suppliers, clinicians, healthtech builders, and investors.
-Based on this news signal, draft a sharp, practical, original briefing focused on what is directly applicable in Nigeria and African healthcare settings (never copy-paste).
+Audience: Strictly B2B Nigerian and African healthcare operators—community pharmacy owners, wholesale pharma suppliers, manufacturers, diagnostic lab directors, hospital/clinic administrators, and healthtech builders (NOT consumer/patient lifestyle tips).
+House Style (David Ogilvy Editorial Selling Standard):
+- Specificity beats adjectives: never use hype words ("revolutionary", "seamless", "cutting-edge", "game-changer"). Name the exact operational constraint, margin leak, or failure mode.
+- Respect the reader's intelligence: write like one seasoned operator briefing another—direct, concrete, zero throat-clearing in paragraph 1.
+- Strong, benefit- or risk-led headline (max 80 chars) and scannable subheads that carry the insight on their own.
+- Short paragraphs (2-4 sentences), crisp 3-point Monday-morning checklist, and honest about where software alone fails without workflow discipline.
+- Avoid LLM writing tics: never use "not X, but Y" contrasts, excessive em-dashes, or clichés like "built from the ground up". Write direct, blunt sentences.
 
-Relevance rule:
-- If the article is strictly about US Medicare/insurance billing, UK NHS GP politics, or Western hospital bureaucracy with NO practical lesson for African/Nigerian pharmacies, supply chains, diagnostics, or clinics, return ONLY: {"skip": true}
-- Otherwise, connect the insight concretely to African/Nigerian pharmacy, supply-chain, regulatory (NAFDAC/PCN), or clinical operations.
+Task (Weekly Multi-Signal Synthesis):
+Review the ${signals.length} recent news signals below.
+1. Ignore any signals strictly about US Medicare/insurance billing, UK NHS GP politics, Western hospital bureaucracy, or consumer wellness fluff.
+2. Pick the 2 to 4 strongest Nigeria/Africa-applicable signals that point to a shared pattern or operational shift this week.
+3. Synthesize them into ONE cohesive, original Synerge Pulse article (do not write a shallow "roundup" list; connect the dots into one sharp argument).
+4. If fewer than 2 signals are relevant to African/Nigerian B2B healthcare, return ONLY: {"skip": true}
 
-Source publication: ${source.label}
-Headline: ${source.title}
-Summary: ${source.summary}
-URL: ${source.link}
+Signals:
+${signalList}
 
 Return ONLY valid JSON (no markdown fences, no commentary) matching this exact schema:
 {
-  "title": "Crisp, authoritative article title (max 90 chars)",
+  "title": "Crisp, authoritative B2B insight title (max 80 chars)",
   "category": "Venture Building" | "Clinical Ops" | "Product" | "Policy",
-  "snippet": "1-2 sentence summary for article cards and SEO (max 180 chars)",
-  "quote": "One punchy pull-quote insight (max 160 chars)",
+  "snippet": "1-2 sentence summary highlighting the hidden business/ops stake (max 180 chars)",
+  "quote": "One punchy pull-quote insight on unit economics or execution (max 160 chars)",
+  "usedIndices": [0, 2],
   "sections": [
     {
-      "heading": "Section 1 heading",
-      "paragraphs": ["Paragraph 1", "Paragraph 2"],
-      "checklist": ["Optional concise bullet 1", "Optional concise bullet 2"]
+      "heading": "What This Week's Signals Reveal",
+      "paragraphs": ["Connect the chosen signals into one concrete operational or margin shift.", "Ground it in real Nigerian/African mechanics."]
     },
     {
-      "heading": "Section 2 heading (Nigeria / Africa Application)",
-      "paragraphs": ["Paragraph 1"]
+      "heading": "How Process & Technology Change the Math",
+      "paragraphs": ["Explain concretely how workflows and modern tools fix it, plus what fails if foundational habits are ignored."],
+      "checklist": ["Monday-morning action 1", "Monday-morning action 2", "Monday-morning action 3"]
     }
   ],
   "takeaways": ["Key takeaway 1", "Key takeaway 2", "Key takeaway 3"]
@@ -164,8 +188,9 @@ async function createNotionDraftPage(
   notionKey: string,
   databaseId: string,
   draft: GeneratedArticleDraft,
-  source: { label: string; link: string },
+  sources: Array<{ label: string; title: string; link: string }>,
 ): Promise<string | null> {
+  const sourceLabels = [...new Set(sources.map((s) => s.label))].join(", ");
   const children: any[] = [
     {
       object: "block",
@@ -175,7 +200,7 @@ async function createNotionDraftPage(
           {
             type: "text",
             text: {
-              content: `AI-drafted from ${source.label}. Review facts, add your Synerge perspective, delete this callout, and flip Status to Published.`,
+              content: `AI-synthesized from ${sources.length} weekly signals (${sourceLabels}). Review facts, add your Synerge perspective, delete this callout, and flip Status to Published.`,
             },
           },
         ],
@@ -224,13 +249,15 @@ async function createNotionDraftPage(
     type: "heading_2",
     heading_2: { rich_text: [{ type: "text", text: { content: "References" } }] },
   });
-  children.push({
-    object: "block",
-    type: "bulleted_list_item",
-    bulleted_list_item: {
-      rich_text: [{ type: "text", text: { content: source.label, link: { url: source.link } } }],
-    },
-  });
+  for (const s of sources) {
+    children.push({
+      object: "block",
+      type: "bulleted_list_item",
+      bulleted_list_item: {
+        rich_text: [{ type: "text", text: { content: `${s.label}: ${s.title}`, link: { url: s.link } } }],
+      },
+    });
+  }
 
   const allowedCategories = new Set(["Venture Building", "Clinical Ops", "Product", "Policy"]);
   const category = allowedCategories.has(draft.category) ? draft.category : "Venture Building";
@@ -283,9 +310,9 @@ export async function runScheduledPulseDrafting(env: PulseDrafterEnv, force = fa
     }
   }
 
-  const startIndex = Math.floor(now / 86_400) % CURATED_FEEDS.length;
-  for (let offset = 0; offset < CURATED_FEEDS.length; offset++) {
-    const feed = CURATED_FEEDS[(startIndex + offset) % CURATED_FEEDS.length];
+  const candidates: RssSignal[] = [];
+  for (const feed of CURATED_FEEDS) {
+    if (candidates.length >= 12) break;
     try {
       const feedRes = await fetch(feed.url, {
         headers: { "User-Agent": "SynergePulseBot/1.0 (+https://synergehealth.com)" },
@@ -293,44 +320,52 @@ export async function runScheduledPulseDrafting(env: PulseDrafterEnv, force = fa
       if (!feedRes.ok) continue;
 
       const xml = await feedRes.text();
-      const item = extractFirstRssItem(xml);
-      if (!item) continue;
+      const items = extractRssItems(xml, 3);
+      for (const item of items) {
+        if (candidates.length >= 12) break;
+        const exists = await env.FORM_DB.prepare(
+          `SELECT 1 FROM pulse_draft_sources WHERE url = ?`,
+        )
+          .bind(item.link)
+          .first();
+        if (exists) continue;
 
-      const exists = await env.FORM_DB.prepare(
-        `SELECT 1 FROM pulse_draft_sources WHERE url = ?`,
-      )
-        .bind(item.link)
-        .first();
-      if (exists) continue;
-
-      const draft = await draftWithWorkersAi(ai, {
-        label: feed.label,
-        category: feed.category,
-        ...item,
-      });
-      if (!draft) continue;
-
-      const notionPageId = await createNotionDraftPage(notionKey, databaseId, draft, {
-        label: feed.label,
-        link: item.link,
-      });
-      if (!notionPageId) continue;
-
-      await env.FORM_DB.prepare(
-        `INSERT OR IGNORE INTO pulse_draft_sources (url, notion_page_id, created_at) VALUES (?, ?, ?)`,
-      )
-        .bind(item.link, notionPageId, now)
-        .run();
-
-      return { drafted: true };
+        candidates.push({
+          label: feed.label,
+          category: feed.category,
+          ...item,
+        });
+      }
     } catch (err) {
       console.error("Pulse drafter feed error", {
         feed: feed.label,
         error: err instanceof Error ? err.message : String(err),
       });
-      continue;
     }
   }
 
-  return { drafted: false };
+  if (candidates.length < 2) return { drafted: false };
+
+  const draft = await draftWithWorkersAi(ai, candidates);
+  if (!draft) return { drafted: false };
+
+  const validIndices = Array.isArray(draft.usedIndices)
+    ? draft.usedIndices.filter((i) => Number.isInteger(i) && i >= 0 && i < candidates.length)
+    : [];
+  const usedSignals = validIndices.length > 0
+    ? [...new Set(validIndices)].map((i) => candidates[i])
+    : candidates.slice(0, 3);
+
+  const notionPageId = await createNotionDraftPage(notionKey, databaseId, draft, usedSignals);
+  if (!notionPageId) return { drafted: false };
+
+  for (const s of usedSignals) {
+    await env.FORM_DB.prepare(
+      `INSERT OR IGNORE INTO pulse_draft_sources (url, notion_page_id, created_at) VALUES (?, ?, ?)`,
+    )
+      .bind(s.link, notionPageId, now)
+      .run();
+  }
+
+  return { drafted: true };
 }

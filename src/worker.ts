@@ -5,6 +5,7 @@ import { runScheduledPulseDrafting } from "./lib/server/pulse-drafter";
 type Environment = Pick<
   CloudflareEnv,
   | "FORM_DB"
+  | "MEDIA"
   | "RESEND_API_KEY"
   | "FORM_FROM_EMAIL"
   | "NOTION_API_KEY"

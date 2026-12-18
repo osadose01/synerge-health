@@ -11,44 +11,83 @@ if (!article) {
   return Astro.redirect('/404', 404);
 }
 const publishedDate = new Date(`${article.date} UTC`).toISOString().slice(0, 10);
+const modifiedDate = article.updatedDate
+  ? new Date(`${article.updatedDate} UTC`).toISOString().slice(0, 10)
+  : publishedDate;
+const articleImagePath = article.coverImageKey ? `/media/${article.coverImageKey}` : "/og-image.jpg";
+const siteBase = Astro.site ?? "https://synergehealth.com";
+const articleImageUrl = new URL(articleImagePath, siteBase).toString();
 const articleStructuredData = {
   "@context": "https://schema.org",
   "@type": "Article",
   headline: article.title,
   description: article.snippet,
+  image: articleImageUrl,
   datePublished: publishedDate,
-  author: {
-    "@type": "Organization",
-    name: article.author,
-  },
+  dateModified: modifiedDate,
+  author: article.authorUrl || article.authorBio
+    ? {
+        "@type": "Person",
+        name: article.author,
+        jobTitle: article.role,
+        ...(article.authorUrl ? { url: article.authorUrl } : {}),
+      }
+    : {
+        "@type": "Organization",
+        name: article.author,
+      },
   publisher: {
     "@type": "Organization",
     name: "Synerge Health",
+    logo: {
+      "@type": "ImageObject",
+      url: "https://synergehealth.com/brand/logo-icon.png",
+    },
   },
-  mainEntityOfPage: new URL(Astro.url.pathname, Astro.site ?? "https://synergehealth.com"),
+  mainEntityOfPage: new URL(Astro.url.pathname, siteBase),
 };
 ---
 
 <BaseLayout
-  title={`${article.title} — Synerge Insights`}
+  title={`${article.title} — Synerge Pulse`}
   description={article.snippet}
+  image={articleImagePath}
   currentPath={Astro.url.pathname}
   ogType="article"
 >
   <main class="flex-1">
       <article class="container mx-auto px-6 sm:px-8 md:px-16 max-w-4xl pt-40 pb-24">
-        <a href="/insights" class="font-mono text-xs uppercase tracking-wider text-[#2BE0B0] hover:underline">
-          Back to insights
+        <a href="/pulse" class="font-mono text-xs uppercase tracking-wider text-[#2BE0B0] hover:underline">
+          Back to Synerge Pulse
         </a>
         <header class="mt-10 pb-8 border-b border-white/[0.08] space-y-6">
           <p class="label-mono">{article.category}</p>
           <h1 class="font-display font-bold text-3xl sm:text-5xl text-[#F8FAFC] leading-tight">{article.title}</h1>
           <p class="text-sm text-[#C2D1CB] leading-relaxed">{article.snippet}</p>
           <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#8FA39A]">
-            <span>{article.role}.</span>
+            {article.authorUrl ? (
+              <a href={article.authorUrl} target="_blank" rel="noopener noreferrer" class="text-[#F8FAFC] hover:text-[#2BE0B0] transition-colors">
+                {article.author}
+              </a>
+            ) : (
+              <span>{article.role}.</span>
+            )}
             <time datetime={publishedDate}>Published {article.date}</time>
+            {article.updatedDate && <time datetime={modifiedDate}>Updated {article.updatedDate}</time>}
+            {article.reviewedBy && <span>Reviewed by {article.reviewedBy}</span>}
             <span>{article.readTime}</span>
           </div>
+          {article.coverImageKey && (
+            <img
+              src={`/media/${article.coverImageKey}`}
+              alt={article.coverImageAlt || article.title}
+              width="1200"
+              height="630"
+              loading="eager"
+              fetchpriority="high"
+              class="w-full rounded-2xl border border-white/[0.08] object-cover aspect-[1200/630]"
+            />
+          )}
         </header>
 
         <div class="pt-8 space-y-7 text-sm sm:text-base text-[#C2D1CB] leading-[1.9]">
@@ -74,6 +113,19 @@ const articleStructuredData = {
             <ul class="space-y-3 text-sm text-[#C2D1CB]">
               {article.takeaways.map((takeaway) => <li class="flex items-start gap-3"><span class="text-[#2BE0B0]" aria-hidden="true">•</span><span>{takeaway}</span></li>)}
             </ul>
+          </section>
+          <section class="p-6 sm:p-8 rounded-2xl bg-[#0D1815] border border-[rgba(43,224,176,0.22)] flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+            <div class="space-y-1.5">
+              <p class="font-mono text-[11px] uppercase tracking-wider text-[#2BE0B0]">Synerge Pulse</p>
+              <h2 class="font-display font-bold text-lg text-[#F8FAFC]">Get operator insights like this every fortnight.</h2>
+              <p class="text-xs text-[#C2D1CB]">Margin math, supply-chain realities, and regulatory briefs for African healthcare operators.</p>
+            </div>
+            <a
+              href="#newsletter-form"
+              class="shrink-0 inline-flex items-center justify-center px-6 py-3 rounded-full bg-[#2BE0B0] text-[#060B09] font-mono text-xs font-bold uppercase tracking-widest hover:bg-[#5FF5CC] transition-colors"
+            >
+              Subscribe
+            </a>
           </section>
           {article.references && article.references.length > 0 && (
             <section class="space-y-4 border-t border-white/[0.08] pt-7">

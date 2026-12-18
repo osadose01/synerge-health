@@ -13,6 +13,12 @@ interface DispatchArticleRow {
   sections_json: string;
   takeaways_json: string;
   references_json: string;
+  cover_image_key: string | null;
+  cover_image_alt: string | null;
+  author_bio: string | null;
+  author_url: string | null;
+  reviewed_by: string | null;
+  updated_date: string | null;
 }
 
 function rowToArticle(row: DispatchArticleRow): Article {
@@ -29,6 +35,12 @@ function rowToArticle(row: DispatchArticleRow): Article {
     sections: JSON.parse(row.sections_json),
     takeaways: JSON.parse(row.takeaways_json),
     references: JSON.parse(row.references_json),
+    coverImageKey: row.cover_image_key ?? undefined,
+    coverImageAlt: row.cover_image_alt ?? undefined,
+    authorBio: row.author_bio ?? undefined,
+    authorUrl: row.author_url ?? undefined,
+    reviewedBy: row.reviewed_by ?? undefined,
+    updatedDate: row.updated_date ?? undefined,
   };
 }
 
@@ -37,7 +49,8 @@ export async function getAllArticles(db?: D1Database): Promise<Article[]> {
   try {
     const result = await db
       .prepare(
-        `SELECT slug, title, published_date, author, role, category, read_time, snippet, quote, sections_json, takeaways_json, references_json
+        `SELECT slug, title, published_date, author, role, category, read_time, snippet, quote, sections_json, takeaways_json, references_json,
+                cover_image_key, cover_image_alt, author_bio, author_url, reviewed_by, updated_date
          FROM dispatch_articles
          ORDER BY updated_at DESC`,
       )
@@ -56,7 +69,8 @@ export async function getArticleBySlug(db: D1Database | undefined, slug: string)
     try {
       const row = await db
         .prepare(
-          `SELECT slug, title, published_date, author, role, category, read_time, snippet, quote, sections_json, takeaways_json, references_json
+          `SELECT slug, title, published_date, author, role, category, read_time, snippet, quote, sections_json, takeaways_json, references_json,
+                  cover_image_key, cover_image_alt, author_bio, author_url, reviewed_by, updated_date
            FROM dispatch_articles
            WHERE slug = ?`,
         )

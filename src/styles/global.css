@@ -50,10 +50,10 @@
   --color-white: #F8FAFC;
 
   /* ── Typography ─────────────────────────────────────────────────── */
-  --font-display: "Space Grotesk", sans-serif;
-  --font-heading: "Space Grotesk", sans-serif;
-  --font-sans: Arial, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: "Space Grotesk", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-heading: "Space Grotesk", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-serif: Georgia, serif;
 
   /* ── Motion durations ────────────────────────────────────────────── */
@@ -76,6 +76,31 @@
   --accent-blue: #3FA9E0;
   --border-subtle: rgba(43, 224, 176, 0.08);
   --border-active: rgba(43, 224, 176, 0.28);
+  --graph-ring: rgba(255, 255, 255, 0.08);
+  --graph-line: rgba(255, 255, 255, 0.07);
+  --graph-node-bg: #0D1815;
+  --graph-node-related: #1A2B24;
+  --graph-node-stroke: rgba(255, 255, 255, 0.22);
+  --graph-text: #8FA39A;
+  --graph-text-active: #F8FAFC;
+  --graph-accent: #2BE0B0;
+}
+
+html.light {
+  color-scheme: light;
+  --background: #F8FAFC;
+  --foreground: #0F172A;
+  --surface: #FFFFFF;
+  --surface-alt: #F1F5F9;
+  --accent-teal: #0F766E;
+  --graph-ring: rgba(15, 23, 42, 0.10);
+  --graph-line: rgba(15, 23, 42, 0.09);
+  --graph-node-bg: #FFFFFF;
+  --graph-node-related: #F0FDFA;
+  --graph-node-stroke: rgba(15, 23, 42, 0.22);
+  --graph-text: #475569;
+  --graph-text-active: #0F172A;
+  --graph-accent: #0F766E;
 }
 
 @layer base {
@@ -100,6 +125,12 @@
     background-color: #060B09;
     color: #F8FAFC;
     overflow-x: hidden;
+  }
+
+  .font-mono,
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1, "zero" 0;
   }
 
   ::selection {
@@ -146,10 +177,10 @@
 /* ── Reusable Component Classes ──────────────────────────────────────── */
 
 .nav-glass {
-  background: rgba(6, 11, 9, 0.82);
+  background-color: rgba(6, 11, 9, 0.96) !important;
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid rgba(43, 224, 176, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .panel-glass {
@@ -293,6 +324,165 @@
   }
 }
 
-.animate-data-stream {
+  .animate-data-stream {
   animation: data-stream 8s linear infinite;
+}
+
+/* ── Light Mode Theme Overrides ──────────────────────────────────────── */
+html.light,
+html.light body {
+  background-color: #F8FAFC !important;
+  color: #0F172A !important;
+}
+
+html.light ::-webkit-scrollbar-track {
+  background: #F1F5F9;
+}
+
+html.light ::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+}
+
+html.light ::selection {
+  background: rgba(13, 148, 136, 0.16);
+  color: #0F766E;
+}
+
+html.light .site-header,
+html.light .nav-glass {
+  background-color: rgba(248, 250, 252, 0.96) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+html.light .bg-dot-grid {
+  background-image: radial-gradient(rgba(15, 23, 42, 0.09) 1px, transparent 1px);
+}
+
+html.light .label-mono {
+  color: #0F766E;
+}
+
+html.light .label-mono-dim {
+  color: #475569;
+}
+
+/* Surfaces */
+html.light .bg-\[\#060B09\],
+html.light .bg-\[\#020504\],
+html.light .bg-\[\#060B09\]\/90 {
+  background-color: #F8FAFC !important;
+}
+
+html.light .bg-\[\#0D1815\],
+html.light .bg-\[\#0A120F\],
+html.light .bg-\[\#111F1A\],
+html.light .bg-\[\#0D1613\],
+html.light .bg-\[\#09110E\] {
+  background-color: #F1F5F9 !important;
+}
+
+html.light article.bg-\[\#060B09\],
+html.light div.bg-\[\#060B09\],
+html.light article.bg-\[\#0D1815\],
+html.light div.bg-\[\#0D1815\],
+html.light a.bg-\[\#0D1815\],
+html.light a.bg-\[\#060B09\],
+html.light button.bg-\[\#060B09\],
+html.light button.bg-\[\#0D1815\],
+html.light input.bg-\[\#0D1815\],
+html.light input.bg-\[\#060B09\],
+html.light select.bg-\[\#0D1815\],
+html.light select.bg-\[\#060B09\],
+html.light textarea.bg-\[\#0D1815\],
+html.light textarea.bg-\[\#060B09\],
+html.light section.bg-\[\#060B09\] .bg-\[\#0D1815\],
+html.light section.bg-\[\#0D1815\] .bg-\[\#060B09\] {
+  background-color: #FFFFFF !important;
+}
+
+html.light .bg-\[\#1A2B24\] {
+  background-color: #FFFFFF !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+}
+
+html.light .hover\:bg-\[\#13231F\]:hover,
+html.light .hover\:bg-white\/\[0\.02\]:hover {
+  background-color: #F8FAFC !important;
+}
+
+/* Primary Ink */
+html.light .text-\[\#F8FAFC\],
+html.light .text-\[\#F2F6F4\],
+html.light .text-white {
+  color: #0F172A !important;
+}
+
+html.light .text-\[\#C2D1CB\],
+html.light .text-\[\#E2E8F0\] {
+  color: #334155 !important;
+}
+
+html.light .text-\[\#8FA39A\],
+html.light .text-\[\#A5B8B0\],
+html.light .text-\[\#6B8279\] {
+  color: #475569 !important;
+}
+
+html.light .placeholder\:text-\[\#6B8279\]::placeholder {
+  color: #64748B !important;
+}
+
+/* Brand Accent (AA-safe on Light surfaces) */
+html.light .text-\[\#2BE0B0\] {
+  color: #0F766E !important;
+}
+
+html.light .hover\:text-\[\#2BE0B0\]:hover,
+html.light .group:hover .group-hover\:text-\[\#2BE0B0\],
+html.light .hover\:text-\[\#5FF5CC\]:hover {
+  color: #0D9488 !important;
+}
+
+html.light .hover\:text-\[\#F8FAFC\]:hover {
+  color: #0F172A !important;
+}
+
+/* Solid Primary CTA Buttons */
+html.light .bg-\[\#2BE0B0\] {
+  background-color: #0D9488 !important;
+  color: #FFFFFF !important;
+}
+
+html.light .hover\:bg-\[\#5FF5CC\]:hover,
+html.light .hover\:bg-\[\#2BE0B0\]:hover {
+  background-color: #0F766E !important;
+  color: #FFFFFF !important;
+}
+
+html.light .bg-\[\#E3A83B\] {
+  background-color: #0D9488 !important;
+  color: #FFFFFF !important;
+}
+
+/* Hairline Borders */
+html.light [class*="border-white"],
+html.light [class*="border-\[rgba\(43"] {
+  border-color: rgba(15, 23, 42, 0.12) !important;
+}
+
+html.light .border-\[\#2BE0B0\] {
+  border-color: #0F766E !important;
+}
+
+html.light .hover\:border-\[\#2BE0B0\]:hover {
+  border-color: #0F766E !important;
+}
+
+/* Form Elements */
+html.light input,
+html.light select,
+html.light textarea {
+  color-scheme: light;
 }

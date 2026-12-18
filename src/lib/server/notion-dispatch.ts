@@ -1,6 +1,6 @@
 import type { Article, ArticleSection } from "@/data/articles";
 
-type NotionSyncEnv = Pick<CloudflareEnv, "FORM_DB" | "NOTION_API_KEY" | "NOTION_DATABASE_ID">;
+type NotionSyncEnv = Pick<CloudflareEnv, "FORM_DB" | "MEDIA" | "NOTION_API_KEY" | "NOTION_DATABASE_ID">;
 
 interface NotionRichText {
   plain_text?: string;
@@ -20,7 +20,54 @@ interface NotionBlock {
 interface NotionPage {
   id: string;
   created_time: string;
+  cover?: {
+    type?: string;
+    file?: { url?: string };
+    external?: { url?: string };
+  } | null;
   properties: Record<string, any>;
+}
+
+const ALLOWED_IMAGE_EXT: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/jpg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+};
+
+function extractCoverUrl(page: NotionPage, props: Record<string, any>): string | null {
+  const coverProp = props.Cover ?? props["Cover Image"];
+  if (coverProp?.type === "files" && Array.isArray(coverProp.files) && coverProp.files.length > 0) {
+    const first = coverProp.files[0];
+    const url = first?.file?.url ?? first?.external?.url;
+    if (typeof url === "string" && url.startsWith("https://")) return url;
+  }
+  const pageCoverUrl = page.cover?.file?.url ?? page.cover?.external?.url;
+  if (typeof pageCoverUrl === "string" && pageCoverUrl.startsWith("https://")) return pageCoverUrl;
+  return null;
+}
+
+async function syncCoverToR2(
+  media: R2Bucket | undefined,
+  slug: string,
+  sourceUrl: string | null,
+): Promise<string | null> {
+  if (!media || !sourceUrl) return null;
+  try {
+    const res = await fetch(sourceUrl);
+    if (!res.ok) return null;
+    const rawType = (res.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
+    const ext = ALLOWED_IMAGE_EXT[rawType];
+    if (!ext) return null;
+    const buf = await res.arrayBuffer();
+    if (buf.byteLength === 0 || buf.byteLength > 5 * 1024 * 1024) return null;
+    const key = `articles/${slug}/cover.${ext}`;
+    await media.put(key, buf, { httpMetadata: { contentType: rawType } });
+    return key;
+  } catch (err) {
+    console.error("Failed to sync Notion cover image to R2", err);
+    return null;
+  }
 }
 
 function richTextToPlain(items: NotionRichText[] = []): string {
@@ -225,6 +272,12 @@ export async function syncNotionDispatchArticles(env: NotionSyncEnv): Promise<{ 
     const category = extractPropText(props.Category) || "Venture Building";
     const author = extractPropText(props.Author) || "Editorial Team";
     const role = extractPropText(props.Role) || "Editorial Team";
+    const authorBio = extractPropText(props["Author Bio"]) || null;
+    const authorUrl = extractPropText(props["Author URL"]) || null;
+    const reviewedBy = extractPropText(props["Reviewed By"]) || null;
+    const coverImageAlt = extractPropText(props["Cover Alt"]) || null;
+    const rawUpdatedDate = extractPropText(props["Updated Date"]);
+    const updatedDate = rawUpdatedDate ? formatDisplayDate(rawUpdatedDate) : null;
     const snippet = extractPropText(props.Snippet) || title;
     const quote = extractPropText(props["Pull Quote"] ?? props.Quote) || snippet;
     const rawDate = extractPropText(props["Published Date"] ?? props.Date) || page.created_time;
@@ -233,11 +286,12 @@ export async function syncNotionDispatchArticles(env: NotionSyncEnv): Promise<{ 
     const blocks = await fetchPageBlocks(page.id, apiKey);
     const { sections, takeaways, references } = parseNotionBlocks(blocks);
     const readTime = estimateReadTime(sections, takeaways);
+    const coverImageKey = await syncCoverToR2(env.MEDIA, slug, extractCoverUrl(page, props));
 
     await env.FORM_DB.prepare(
       `INSERT INTO dispatch_articles
-        (slug, notion_page_id, title, published_date, author, role, category, read_time, snippet, quote, sections_json, takeaways_json, references_json, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        (slug, notion_page_id, title, published_date, author, role, category, read_time, snippet, quote, sections_json, takeaways_json, references_json, cover_image_key, cover_image_alt, author_bio, author_url, reviewed_by, updated_date, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT(slug) DO UPDATE SET
          notion_page_id = excluded.notion_page_id,
          title = excluded.title,
@@ -251,6 +305,12 @@ export async function syncNotionDispatchArticles(env: NotionSyncEnv): Promise<{ 
          sections_json = excluded.sections_json,
          takeaways_json = excluded.takeaways_json,
          references_json = excluded.references_json,
+         cover_image_key = COALESCE(excluded.cover_image_key, dispatch_articles.cover_image_key),
+         cover_image_alt = COALESCE(excluded.cover_image_alt, dispatch_articles.cover_image_alt),
+         author_bio = excluded.author_bio,
+         author_url = excluded.author_url,
+         reviewed_by = excluded.reviewed_by,
+         updated_date = excluded.updated_date,
          updated_at = excluded.updated_at`,
     )
       .bind(
@@ -267,6 +327,12 @@ export async function syncNotionDispatchArticles(env: NotionSyncEnv): Promise<{ 
         JSON.stringify(sections),
         JSON.stringify(takeaways),
         JSON.stringify(references ?? []),
+        coverImageKey,
+        coverImageAlt,
+        authorBio,
+        authorUrl,
+        reviewedBy,
+        updatedDate,
         now,
       )
       .run();

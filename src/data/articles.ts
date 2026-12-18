@@ -17,19 +17,25 @@ export interface Article {
   sections: ArticleSection[];
   takeaways: string[];
   references?: { label: string; url: string }[];
+  coverImageKey?: string;
+  coverImageAlt?: string;
+  authorBio?: string;
+  authorUrl?: string;
+  reviewedBy?: string;
+  updatedDate?: string;
 }
 
 export const ARTICLES: Article[] = [
   {
     slug: "designing-digital-health-for-diverse-infrastructure",
     title: "Planning a Healthtech Pilot in Nigeria: A Site-Readiness Checklist",
-    date: "14 October 2026",
+    date: "4 December 2026",
     author: "Editorial Team",
     role: "Editorial Team",
     category: "Venture Building",
-    readTime: "3 min read",
+    readTime: "4 min read",
     snippet:
-      "A practical way to assess workflows, connectivity, power, staffing, and support at each proposed pilot site.",
+      "Most healthtech pilots stall before week four when power, data, or shift handoffs break down. Audit these five site realities before launch.",
     quote:
       "Start with the facility and workflow where your product will be used—not an assumption about what every Nigerian site is like.",
     sections: [
@@ -75,13 +81,13 @@ export const ARTICLES: Article[] = [
   {
     slug: "digital-pharmacy-designing-for-fragmented-supply-chains",
     title: "Building Pharmacy Software in Nigeria: Map the Stock Journey First",
-    date: "14 October 2026",
+    date: "20 November 2026",
     author: "Editorial Team",
     role: "Editorial Team",
     category: "Operations",
-    readTime: "3 min read",
+    readTime: "4 min read",
     snippet:
-      "A field checklist for pharmacy software covering procurement, receiving, stock records, expiry, reconciliation, and supplier checks.",
+      "Pharmacy software only protects margin when digital stock records match physical shelf reality, from supplier invoice to till close.",
     quote:
       "A stock dashboard is useful only when its records match how medicines are ordered, received, stored, dispensed, and reconciled.",
     sections: [
@@ -129,7 +135,7 @@ export const ARTICLES: Article[] = [
   {
     slug: "ai-in-african-clinical-diagnostics",
     title: "Clinical AI in Nigeria: A Pre-Deployment Checklist",
-    date: "14 October 2026",
+    date: "6 November 2026",
     author: "Editorial Team",
     role: "Editorial Team",
     category: "Technology & AI",
@@ -178,7 +184,7 @@ export const ARTICLES: Article[] = [
   {
     slug: "evaluating-patient-financing-in-hospital-workflows",
     title: "Patient Financing in Nigeria: Test Affordability Before You Scale",
-    date: "14 October 2026",
+    date: "23 October 2026",
     author: "Editorial Team",
     role: "Editorial Team",
     category: "Venture Building",

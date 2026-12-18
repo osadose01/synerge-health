@@ -1,5 +1,2 @@
-User-agent: *
-Allow: /
-
 Sitemap: https://synergehealth.com/sitemap-index.xml
 Sitemap: https://synergehealth.com/sitemap-insights.xml

@@ -11,15 +11,15 @@ const navLinks = [
   { name: "Portfolio", href: "/portfolio" },
   { name: "Founders", href: "/founders" },
   { name: "Investors", href: "/investors" },
-  { name: "Insights", href: "/insights" },
+  { name: "Pulse", href: "/pulse" },
 ];
 const isActive = (href: string) =>
   currentPath === href || (href !== "/" && currentPath.startsWith(href));
 ---
 
-<header class="site-header fixed top-0 inset-x-0 z-50 bg-transparent py-6">
-  <div class="container mx-auto px-6 sm:px-8 md:px-16 flex items-center justify-between">
-    <a href="/" class="flex items-center gap-3 group" aria-label="Synerge Health home">
+<header class="site-header fixed top-0 inset-x-0 z-50 bg-[#060B09]/95 backdrop-blur-md py-6">
+  <div class="container mx-auto px-6 sm:px-8 md:px-16 flex items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr]">
+    <a href="/" class="flex items-center gap-3 group lg:justify-self-start" aria-label="Synerge Health home">
       <span class="inline-flex items-center gap-3 select-none transition-opacity duration-300 group-hover:opacity-75">
         <BrandMark />
         <span class="font-display font-bold tracking-wider text-[#F8FAFC] leading-none text-lg sm:text-xl md:text-2xl">
@@ -43,30 +43,60 @@ const isActive = (href: string) =>
       ))}
     </nav>
 
-    <div class="hidden lg:flex items-center gap-4">
+    <div class="hidden lg:flex items-center gap-3 lg:justify-self-end">
+      <button
+        type="button"
+        data-theme-toggle
+        class="w-9 h-9 rounded-full border border-white/15 text-[#C2D1CB] hover:border-[#2BE0B0] hover:text-[#2BE0B0] inline-flex items-center justify-center transition-colors duration-200"
+        aria-label="Switch to light mode"
+      >
+        <svg class="theme-icon-sun w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+        </svg>
+        <svg class="theme-icon-moon w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+        </svg>
+      </button>
       <a
         href="/founders#apply"
-        class="inline-flex items-center px-5 py-2.5 rounded-full border border-[#2BE0B0] text-[#2BE0B0] font-mono text-xs tracking-widest uppercase hover:bg-[#2BE0B0] hover:text-[#060B09] transition-all duration-300 shadow-[0_0_15px_rgba(43,224,176,0.15)]"
+        class="inline-flex items-center px-5 py-2.5 rounded-full border border-white/20 text-[#F8FAFC] font-mono text-xs tracking-widest uppercase hover:border-[#2BE0B0] hover:text-[#2BE0B0] transition-colors duration-200 whitespace-nowrap"
       >
-        APPLY NOW
+        BUILD WITH US
       </a>
     </div>
 
-    <button
-      id="mobile-menu-toggle"
-      type="button"
-      class="lg:hidden p-2 text-[#C2D1CB] hover:text-[#2BE0B0] transition-colors"
-      aria-label="Open navigation menu"
-      aria-expanded="false"
-      aria-controls="mobile-navigation"
-    >
-      <svg id="mobile-menu-open-icon" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-        <path d="M4 6h16M4 12h16M4 18h16" />
-      </svg>
-      <svg id="mobile-menu-close-icon" class="w-6 h-6 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-        <path d="m18 6-12 12M6 6l12 12" />
-      </svg>
-    </button>
+    <div class="lg:hidden flex items-center gap-2">
+      <button
+        type="button"
+        data-theme-toggle
+        class="w-9 h-9 rounded-full border border-white/15 text-[#C2D1CB] hover:border-[#2BE0B0] hover:text-[#2BE0B0] inline-flex items-center justify-center transition-colors duration-200"
+        aria-label="Switch to light mode"
+      >
+        <svg class="theme-icon-sun w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+        </svg>
+        <svg class="theme-icon-moon w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+        </svg>
+      </button>
+      <button
+        id="mobile-menu-toggle"
+        type="button"
+        class="p-2 text-[#C2D1CB] hover:text-[#2BE0B0] transition-colors"
+        aria-label="Open navigation menu"
+        aria-expanded="false"
+        aria-controls="mobile-navigation"
+      >
+        <svg id="mobile-menu-open-icon" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+        <svg id="mobile-menu-close-icon" class="w-6 h-6 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="m18 6-12 12M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
   </div>
 
   <div id="mobile-navigation" hidden class="lg:hidden bg-[#060B09] border-b border-[rgba(43,224,176,0.12)] px-6 py-8 space-y-6">
@@ -85,7 +115,7 @@ const isActive = (href: string) =>
       href="/founders#apply"
       class="block text-center w-full py-3 rounded-full bg-[#2BE0B0] text-[#060B09] font-mono text-xs font-bold tracking-widest uppercase"
     >
-      APPLY AS A FOUNDER
+      BUILD WITH US
     </a>
   </div>
 </header>
@@ -135,4 +165,30 @@ const isActive = (href: string) =>
       { passive: true },
     );
   }
+
+  const themeButtons = document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]");
+  const syncThemeButtons = () => {
+    const isLight = document.documentElement.classList.contains("light");
+    themeButtons.forEach((btn) => {
+      btn.setAttribute("aria-label", isLight ? "Switch to dark mode" : "Switch to light mode");
+      btn.querySelector(".theme-icon-sun")?.classList.toggle("hidden", isLight);
+      btn.querySelector(".theme-icon-moon")?.classList.toggle("hidden", !isLight);
+    });
+  };
+  syncThemeButtons();
+  themeButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const root = document.documentElement;
+      const next = root.classList.contains("light") ? "dark" : "light";
+      root.classList.toggle("light", next === "light");
+      root.classList.toggle("dark", next === "dark");
+      root.dataset.theme = next;
+      try {
+        localStorage.setItem("synerge-theme", next);
+      } catch {}
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", next === "light" ? "#F8FAFC" : "#060B09");
+      syncThemeButtons();
+    });
+  });
 </script>

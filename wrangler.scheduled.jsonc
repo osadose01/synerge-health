@@ -20,6 +20,12 @@
       "migrations_dir": "migrations"
     }
   ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "synerge-health-media"
+    }
+  ],
   "vars": {
     "FORM_FROM_EMAIL": "Synerge Health <hello@synergehealth.com>"
   },

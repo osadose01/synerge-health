@@ -9,6 +9,7 @@ import sitemap from '@astrojs/sitemap';
 // https://astro.build/config
 export default defineConfig({
   site: 'https://synergehealth.com',
+  trailingSlash: 'never',
   output: 'server',
   markdown: {
     syntaxHighlight: 'prism',
@@ -24,6 +25,7 @@ export default defineConfig({
         "object-src 'none'",
         "base-uri 'self'",
         "form-action 'self'",
+        "frame-ancestors 'none'",
         "upgrade-insecure-requests",
       ],
       scriptDirective: {
@@ -31,6 +33,7 @@ export default defineConfig({
           "'self'",
           "https://static.cloudflareinsights.com",
           "https://challenges.cloudflare.com",
+          "'sha256-CYOICmPDQRoFmD/PlfecdhljQ7LpZbPJZehC9qHk16o='",
         ],
       },
       styleDirective: {
@@ -44,7 +47,12 @@ export default defineConfig({
   adapter: cloudflare({
     imageService: 'passthrough',
   }),
-  integrations: [react(), sitemap()],
+  integrations: [
+    react(),
+    sitemap({
+      filter: (page) => !/\/(unsubscribe|events|services|careers)\/?$/.test(page),
+    }),
+  ],
   vite: {
     plugins: [tailwindcss()],
     resolve: {

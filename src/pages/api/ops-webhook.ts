@@ -190,14 +190,14 @@ export const POST: APIRoute = async ({ request }) => {
     }
   }
 
-  // Queue concise triage email to ops/contact inbox
+  // Queue concise triage email to dedicated ops inbox
   await env.FORM_DB.prepare(
     `INSERT INTO form_email_outbox (id, recipient, subject, body_text, created_at, next_attempt_at)
      VALUES (?, ?, ?, ?, ?, ?)`,
   )
     .bind(
       crypto.randomUUID(),
-      env.FORM_CONTACT_TO,
+      env.OPS_TRIAGE_TO?.trim() || "ops@synergehealth.com",
       `[Ops Triage][${source.toUpperCase()}] ${issueId}: ${title.slice(0, 80)}`,
       `Issue: ${issueId}\nTitle: ${title}\nDetail: ${culprit}\nLink: ${issueUrl}\n\nAI Triage:\n${diagnosis}`,
       now,

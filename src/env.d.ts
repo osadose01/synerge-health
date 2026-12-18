@@ -20,6 +20,7 @@ interface CloudflareEnv {
   SENTRY_WEBHOOK_SECRET?: string;
   BETTERSTACK_WEBHOOK_SECRET?: string;
   GITHUB_DISPATCH_TOKEN?: string;
+  OPS_TRIAGE_TO?: string;
 }
 
 type CloudflareRuntime = import("@astrojs/cloudflare").Runtime;

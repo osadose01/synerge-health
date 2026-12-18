@@ -133,26 +133,32 @@ Return ONLY valid JSON (no markdown fences, no commentary) matching this exact s
     temperature: 0.4,
   })) as { response?: string };
 
-  const rawText = result?.response?.trim();
-  if (!rawText) return null;
+  const rawVal = result?.response as unknown;
+  if (!rawVal) return null;
 
-  const cleaned = rawText
-    .replace(/^```(?:json)?\s*/i, "")
-    .replace(/\s*```$/i, "")
-    .trim();
-  const jsonStart = cleaned.indexOf("{");
-  const jsonEnd = cleaned.lastIndexOf("}");
-  if (jsonStart === -1 || jsonEnd === -1) return null;
-
-  try {
-    const parsed = JSON.parse(cleaned.slice(jsonStart, jsonEnd + 1)) as GeneratedArticleDraft;
-    if (!parsed.title || !Array.isArray(parsed.sections) || parsed.sections.length === 0) {
+  let parsed: GeneratedArticleDraft;
+  if (typeof rawVal === "object") {
+    parsed = rawVal as GeneratedArticleDraft;
+  } else {
+    const rawText = String(rawVal).trim();
+    const cleaned = rawText
+      .replace(/^```(?:json)?\s*/i, "")
+      .replace(/\s*```$/i, "")
+      .trim();
+    const jsonStart = cleaned.indexOf("{");
+    const jsonEnd = cleaned.lastIndexOf("}");
+    if (jsonStart === -1 || jsonEnd === -1) return null;
+    try {
+      parsed = JSON.parse(cleaned.slice(jsonStart, jsonEnd + 1)) as GeneratedArticleDraft;
+    } catch {
       return null;
     }
-    return parsed;
-  } catch {
+  }
+
+  if (!parsed.title || !Array.isArray(parsed.sections) || parsed.sections.length === 0) {
     return null;
   }
+  return parsed;
 }
 
 async function createNotionDraftPage(
@@ -318,7 +324,11 @@ export async function runScheduledPulseDrafting(env: PulseDrafterEnv, force = fa
         .run();
 
       return { drafted: true };
-    } catch {
+    } catch (err) {
+      console.error("Pulse drafter feed error", {
+        feed: feed.label,
+        error: err instanceof Error ? err.message : String(err),
+      });
       continue;
     }
   }

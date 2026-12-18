@@ -17,6 +17,9 @@ interface CloudflareEnv {
   NOTION_API_KEY?: string;
   NOTION_DATABASE_ID?: string;
   AI?: Ai;
+  SENTRY_WEBHOOK_SECRET?: string;
+  BETTERSTACK_WEBHOOK_SECRET?: string;
+  GITHUB_DISPATCH_TOKEN?: string;
 }
 
 type CloudflareRuntime = import("@astrojs/cloudflare").Runtime;

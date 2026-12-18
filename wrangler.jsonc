@@ -41,6 +41,9 @@
 		"PUBLIC_SITE_URL": "https://synergehealth.com",
 		"TURNSTILE_SITE_KEY": "0x4AAAAAAFqP79x5wMwCdAp1"
 	},
+	"ai": {
+		"binding": "AI"
+	},
 	"routes": [
 		{
 			"pattern": "synergehealth.com",

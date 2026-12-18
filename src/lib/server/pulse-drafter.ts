@@ -11,39 +11,34 @@ interface FeedSource {
 
 const CURATED_FEEDS: FeedSource[] = [
   {
-    label: "MobiHealthNews",
-    category: "Product",
-    url: "https://news.google.com/rss/search?q=site:mobihealthnews.com&hl=en-US&gl=US&ceid=US:en",
-  },
-  {
-    label: "Digital Health (UK)",
-    category: "Clinical Ops",
-    url: "https://www.digitalhealth.net/feed/",
-  },
-  {
-    label: "npj Digital Medicine",
-    category: "Clinical Ops",
-    url: "https://www.nature.com/npjdigitalmed.rss",
-  },
-  {
-    label: "Pharmaceutical Journal UK",
-    category: "Policy",
-    url: "https://news.google.com/rss/search?q=site:pharmaceutical-journal.com&hl=en-GB&gl=GB&ceid=GB:en",
-  },
-  {
-    label: "Drug Recalls & Safety",
-    category: "Policy",
-    url: "https://news.google.com/rss/search?q=%22drug+recall%22+OR+%22medication+recall%22+OR+%22NAFDAC+recall%22&hl=en-US&gl=US&ceid=US:en",
-  },
-  {
     label: "Nigeria Health Watch",
     category: "Venture Building",
     url: "https://articles.nigeriahealthwatch.com/feed/",
   },
   {
-    label: "Africa & Emerging Market HealthTech",
+    label: "Africa HealthTech & Digital Health",
     category: "Venture Building",
     url: "https://news.google.com/rss/search?q=Africa+healthtech+OR+%22Nigeria+healthcare%22+OR+%22Africa+digital+health%22&hl=en-US&gl=US&ceid=US:en",
+  },
+  {
+    label: "Nigeria Pharma, NAFDAC & Drug Safety",
+    category: "Policy",
+    url: "https://news.google.com/rss/search?q=NAFDAC+OR+%22Nigerian+pharmacy%22+OR+%22Nigeria+pharmaceutical%22+OR+%22drug+recall%22&hl=en-US&gl=US&ceid=US:en",
+  },
+  {
+    label: "Africa Cold Chain & Diagnostics",
+    category: "Clinical Ops",
+    url: "https://news.google.com/rss/search?q=%22cold+chain%22+Africa+OR+%22diagnostics%22+Africa+OR+%22medical+logistics%22+Nigeria&hl=en-US&gl=US&ceid=US:en",
+  },
+  {
+    label: "Emerging Market Digital Health",
+    category: "Product",
+    url: "https://news.google.com/rss/search?q=%22digital+health%22+(Nigeria+OR+Kenya+OR+Ghana+OR+Rwanda+OR+India)&hl=en-US&gl=US&ceid=US:en",
+  },
+  {
+    label: "Applicable Clinical AI & Pharmacy Tech",
+    category: "Product",
+    url: "https://news.google.com/rss/search?q=%22clinical+AI%22+OR+%22pharmacy+automation%22+OR+%22e-prescribing%22+OR+%22point-of-care+diagnostics%22&hl=en-US&gl=US&ceid=US:en",
   },
 ];
 
@@ -96,8 +91,12 @@ async function draftWithWorkersAi(
   source: { label: string; category: string; title: string; link: string; summary: string },
 ): Promise<GeneratedArticleDraft | null> {
   const prompt = `You are the editorial strategist for Synerge Health, writing for "Synerge Pulse".
-Audience: global and African pharmacy owners, healthcare operators, clinicians, healthtech builders, and investors.
-Based on this news signal, draft a sharp, practical, original briefing (never copy-paste; synthesize the operational and clinical lesson).
+Audience: Nigerian and African community pharmacy owners, wholesale pharma suppliers, clinicians, healthtech builders, and investors.
+Based on this news signal, draft a sharp, practical, original briefing focused on what is directly applicable in Nigeria and African healthcare settings (never copy-paste).
+
+Relevance rule:
+- If the article is strictly about US Medicare/insurance billing, UK NHS GP politics, or Western hospital bureaucracy with NO practical lesson for African/Nigerian pharmacies, supply chains, diagnostics, or clinics, return ONLY: {"skip": true}
+- Otherwise, connect the insight concretely to African/Nigerian pharmacy, supply-chain, regulatory (NAFDAC/PCN), or clinical operations.
 
 Source publication: ${source.label}
 Headline: ${source.title}
@@ -117,7 +116,7 @@ Return ONLY valid JSON (no markdown fences, no commentary) matching this exact s
       "checklist": ["Optional concise bullet 1", "Optional concise bullet 2"]
     },
     {
-      "heading": "Section 2 heading",
+      "heading": "Section 2 heading (Nigeria / Africa Application)",
       "paragraphs": ["Paragraph 1"]
     }
   ],
@@ -155,7 +154,7 @@ Return ONLY valid JSON (no markdown fences, no commentary) matching this exact s
     }
   }
 
-  if (!parsed.title || !Array.isArray(parsed.sections) || parsed.sections.length === 0) {
+  if ((parsed as any)?.skip === true || !parsed.title || !Array.isArray(parsed.sections) || parsed.sections.length === 0) {
     return null;
   }
   return parsed;

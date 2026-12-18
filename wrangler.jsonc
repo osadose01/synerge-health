@@ -40,9 +40,9 @@
 	],
 	"vars": {
 		"FORM_FROM_EMAIL": "Synerge Health <hello@synergehealth.com>",
-		"FORM_APPLICATION_TO": "careers@synergehealth.com",
+		"FORM_APPLICATION_TO": "hello@synergehealth.com",
 		"FORM_CONTACT_TO": "hello@synergehealth.com",
-		"FORM_INVESTOR_TO": "investors@synergehealth.com",
+		"FORM_INVESTOR_TO": "hello@synergehealth.com",
 		"FORM_NEWSLETTER_TO": "hello@synergehealth.com",
 		"OPS_TRIAGE_TO": "ops@synergehealth.com",
 		"PUBLIC_SITE_URL": "https://synergehealth.com",

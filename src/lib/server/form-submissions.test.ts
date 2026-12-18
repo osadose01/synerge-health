@@ -205,7 +205,7 @@ test("newsletter subscription queues branded HTML email with logo and unsubscrib
 
   assert.equal(response.status, 202);
   const welcomeStatement = statements.find((s) =>
-    s.values.includes("[Synerge Health] Welcome to Dispatch"),
+    s.values.includes("[Synerge Health] Welcome to Synerge Pulse"),
   );
   assert.ok(welcomeStatement);
   const emailHtml = welcomeStatement.values.find(

@@ -15,12 +15,12 @@ export function renderWelcomeEmailHtml(options: WelcomeEmailOptions): string {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Welcome to Synerge Health Dispatch</title>
+  <title>Welcome to Synerge Pulse</title>
 </head>
 <body style="margin:0;padding:0;background-color:#0D1815;-webkit-font-smoothing:antialiased;">
   <!-- Preheader preview text -->
   <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#0D1815;">
-    You are now subscribed to Synerge Health Dispatch. Healthtech venture building, digital infrastructure, and studio insights.
+    You are now subscribed to Synerge Pulse. Healthtech venture building, digital infrastructure, and studio insights.
   </div>
 
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#0D1815;padding:32px 12px;">
@@ -46,11 +46,11 @@ export function renderWelcomeEmailHtml(options: WelcomeEmailOptions): string {
               </div>
 
               <h1 style="margin:0 0 20px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:24px;font-weight:700;line-height:1.3;color:#F8FAFC;letter-spacing:-0.3px;">
-                Welcome to Dispatch
+                Welcome to Synerge Pulse
               </h1>
 
               <p style="margin:0 0 18px 0;color:#C2D1CB;font-size:15px;">
-                You are now subscribed to <strong style="color:#F8FAFC;">Synerge Health Dispatch</strong>.
+                You are now subscribed to <strong style="color:#F8FAFC;">Synerge Pulse</strong>.
               </p>
 
               <p style="margin:0 0 24px 0;color:#8FA39A;font-size:14px;line-height:1.7;">
@@ -113,9 +113,9 @@ export function renderWelcomeEmailHtml(options: WelcomeEmailOptions): string {
 
 export function renderWelcomeEmailText(options: WelcomeEmailOptions): string {
   const siteUrl = options.siteUrl || "https://synergehealth.com";
-  return `Welcome to Synerge Health Dispatch
+  return `Welcome to Synerge Pulse
 
-You are now subscribed to Synerge Health Dispatch. We share periodic briefings on healthtech venture building, digital infrastructure, clinical diagnostics, and pharmacy systems for African markets.
+You are now subscribed to Synerge Pulse. We share periodic briefings on healthtech venture building, digital infrastructure, clinical diagnostics, and pharmacy systems for African markets.
 
 Explore our latest insights: ${siteUrl.replace(/\/$/, "")}/insights
 

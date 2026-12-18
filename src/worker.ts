@@ -1,6 +1,16 @@
 import { runScheduledFormMaintenance } from "./lib/server/form-submissions";
+import { syncNotionDispatchArticles } from "./lib/server/notion-dispatch";
+import { runScheduledPulseDrafting } from "./lib/server/pulse-drafter";
 
-type Environment = Pick<CloudflareEnv, "FORM_DB" | "RESEND_API_KEY" | "FORM_FROM_EMAIL">;
+type Environment = Pick<
+  CloudflareEnv,
+  | "FORM_DB"
+  | "RESEND_API_KEY"
+  | "FORM_FROM_EMAIL"
+  | "NOTION_API_KEY"
+  | "NOTION_DATABASE_ID"
+  | "AI"
+>;
 
 export default {
   scheduled(
@@ -8,6 +18,12 @@ export default {
     env: Environment,
     context: ExecutionContext,
   ) {
-    context.waitUntil(runScheduledFormMaintenance(env));
+    context.waitUntil(
+      Promise.all([
+        runScheduledFormMaintenance(env),
+        syncNotionDispatchArticles(env),
+        runScheduledPulseDrafting(env),
+      ]),
+    );
   },
 };

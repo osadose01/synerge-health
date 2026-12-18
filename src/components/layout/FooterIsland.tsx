@@ -129,7 +129,7 @@ export function FooterIsland() {
 
           {/* Newsletter */}
           <div className="space-y-4">
-            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#2BE0B0]">Dispatch</p>
+            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#2BE0B0]">Synerge Pulse</p>
             <p className="text-xs text-[#8FA39A] leading-relaxed">
               Healthcare tech, venture building, and studio news.
             </p>
@@ -163,7 +163,7 @@ export function FooterIsland() {
               {status === "error" && (
                 <p role="alert" className="text-xs text-red-400">{errorMessage}</p>
               )}
-              <p className="text-[11px] text-[#8FA39A]">Subscribe to Dispatch.</p>
+              <p className="text-[11px] text-[#8FA39A]">Subscribe to Synerge Pulse.</p>
             </form>
           </div>
 

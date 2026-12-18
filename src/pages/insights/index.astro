@@ -1,6 +1,12 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { InsightsPageContent } from '@/components/pages/InsightsPageContent';
+import { env } from 'cloudflare:workers';
+import { getAllArticles } from '@/lib/server/articles';
+
+export const prerender = false;
+
+const articles = await getAllArticles(env?.FORM_DB);
 ---
 
 <BaseLayout
@@ -8,5 +14,5 @@ import { InsightsPageContent } from '@/components/pages/InsightsPageContent';
   description="Articles on healthcare, technology, and venture building from the Synerge Health team."
   currentPath="/insights"
 >
-  <InsightsPageContent client:load />
+  <InsightsPageContent client:load articles={articles} />
 </BaseLayout>

@@ -359,7 +359,7 @@ export async function subscribeToNewsletter(request: Request, env: Environment) 
          SELECT ?, id, email, ?, ?, ?, ? FROM newsletter_subscribers WHERE id = ?`,
       ).bind(
         welcomeId,
-        "[Synerge Health] Welcome to Dispatch",
+        "[Synerge Health] Welcome to Synerge Pulse",
         welcomeHtml,
         now,
         now,
@@ -375,6 +375,39 @@ export async function subscribeToNewsletter(request: Request, env: Environment) 
       error: error instanceof Error ? error.name : "unknown",
     });
     return jsonResponse({ error: "We could not save your subscription. Please try again." }, 503);
+  }
+
+  if (env.KIT_API_KEY?.trim()) {
+    try {
+      const kitKey = env.KIT_API_KEY.trim();
+      const subRes = await fetch("https://api.kit.com/v4/subscribers", {
+        method: "POST",
+        headers: {
+          "X-Kit-Api-Key": kitKey,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email_address: parsed.data.email,
+          state: "active",
+        }),
+      });
+      if (subRes.ok && env.KIT_TAG_ID?.trim()) {
+        await fetch(`https://api.kit.com/v4/tags/${env.KIT_TAG_ID.trim()}/subscribers`, {
+          method: "POST",
+          headers: {
+            "X-Kit-Api-Key": kitKey,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            email_address: parsed.data.email,
+          }),
+        });
+      }
+    } catch (error) {
+      console.error("Kit subscriber sync failed", {
+        error: error instanceof Error ? error.name : "unknown",
+      });
+    }
   }
 
   return jsonResponse(
@@ -393,9 +426,40 @@ export async function unsubscribeFromNewsletter(request: Request, env: Environme
 
   const tokenHash = await hashToken(token);
   try {
+    const existing = await env.FORM_DB.prepare(
+      "SELECT email FROM newsletter_subscribers WHERE id = ? AND unsubscribe_token_hash = ?",
+    ).bind(id, tokenHash).first<{ email: string }>();
+
     const result = await env.FORM_DB.prepare(
       "DELETE FROM newsletter_subscribers WHERE id = ? AND unsubscribe_token_hash = ?",
     ).bind(id, tokenHash).run();
+
+    if (result.meta.changes > 0 && existing?.email && env.KIT_API_KEY?.trim()) {
+      try {
+        const kitKey = env.KIT_API_KEY.trim();
+        const lookupRes = await fetch(
+          `https://api.kit.com/v4/subscribers?email_address=${encodeURIComponent(existing.email)}`,
+          { headers: { "X-Kit-Api-Key": kitKey } },
+        );
+        if (lookupRes.ok) {
+          const lookupData = (await lookupRes.json()) as {
+            subscribers?: Array<{ id?: number }>;
+          };
+          const subId = lookupData.subscribers?.[0]?.id;
+          if (subId) {
+            await fetch(`https://api.kit.com/v4/subscribers/${subId}/unsubscribe`, {
+              method: "POST",
+              headers: { "X-Kit-Api-Key": kitKey },
+            });
+          }
+        }
+      } catch (kitErr) {
+        console.error("Kit unsubscribe sync failed", {
+          error: kitErr instanceof Error ? kitErr.name : "unknown",
+        });
+      }
+    }
+
     const status = result.meta.changes > 0 ? "success" : "invalid";
     return Response.redirect(new URL(`/unsubscribe?status=${status}`, request.url), 303);
   } catch (error) {

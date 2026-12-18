@@ -23,6 +23,9 @@
   "vars": {
     "FORM_FROM_EMAIL": "Synerge Health <hello@synergehealth.com>"
   },
+  "ai": {
+    "binding": "AI"
+  },
   "secrets": {
     "required": ["RESEND_API_KEY"]
   }

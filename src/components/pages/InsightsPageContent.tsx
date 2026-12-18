@@ -5,18 +5,18 @@ import { PageHero } from "@/components/layout/PageHero";
 import { ArrowUpRight, Search, X } from "lucide-react";
 import { ARTICLES } from "@/data/articles";
 
-export function InsightsPageContent() {
+export function InsightsPageContent({ articles = ARTICLES }: { articles?: typeof ARTICLES }) {
   const [activeCategory, setActiveCategory] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState<string>("");
 
   const categories = useMemo(
-    () => ["All", ...new Set(ARTICLES.map((article) => article.category))],
-    [],
+    () => ["All", ...new Set(articles.map((article) => article.category))],
+    [articles],
   );
 
   const filteredArticles = useMemo(() => {
     const query = searchQuery.toLowerCase().trim();
-    return ARTICLES.filter((article) => {
+    return articles.filter((article) => {
       const matchesCategory = activeCategory === "All" || article.category === activeCategory;
       const matchesQuery =
         !query ||
@@ -26,7 +26,7 @@ export function InsightsPageContent() {
         article.category.toLowerCase().includes(query);
       return matchesCategory && matchesQuery;
     });
-  }, [activeCategory, searchQuery]);
+  }, [activeCategory, articles, searchQuery]);
 
   return (
     <main className="flex-1">

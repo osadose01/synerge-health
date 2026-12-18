@@ -9,13 +9,13 @@ const hasToken = id.length > 0 && token.length > 0;
 
 <BaseLayout
   title="Newsletter Unsubscribe — Synerge Health"
-  description="Manage your Synerge Health Dispatch subscription."
+  description="Manage your Synerge Pulse subscription."
   currentPath="/unsubscribe"
   noIndex={true}
 >
   <main class="flex-1 flex items-center justify-center py-40">
     <section class="container mx-auto px-6 text-center space-y-6 max-w-xl">
-      <p class="label-mono">Synerge Dispatch</p>
+      <p class="label-mono">Synerge Pulse</p>
       {status === "success" ? (
         <>
           <h1 class="font-display font-bold text-4xl sm:text-5xl text-[#F8FAFC]">You&rsquo;re unsubscribed.</h1>
@@ -28,7 +28,7 @@ const hasToken = id.length > 0 && token.length > 0;
         </>
       ) : hasToken ? (
         <>
-          <h1 class="font-display font-bold text-4xl sm:text-5xl text-[#F8FAFC]">Unsubscribe from Dispatch?</h1>
+          <h1 class="font-display font-bold text-4xl sm:text-5xl text-[#F8FAFC]">Unsubscribe from Synerge Pulse?</h1>
           <p class="text-sm text-[#C2D1CB]">Confirm below to remove this email address from the newsletter.</p>
           <form method="POST" action="/api/unsubscribe">
             <input type="hidden" name="id" value={id} />
@@ -44,7 +44,7 @@ const hasToken = id.length > 0 && token.length > 0;
       ) : (
         <>
           <h1 class="font-display font-bold text-4xl sm:text-5xl text-[#F8FAFC]">Unsubscribe link unavailable.</h1>
-          <p class="text-sm text-[#C2D1CB]">Use the unsubscribe link in a Synerge Dispatch email or contact hello@synergehealth.com.</p>
+          <p class="text-sm text-[#C2D1CB]">Use the unsubscribe link in a Synerge Pulse email or contact hello@synergehealth.com.</p>
         </>
       )}
     </section>

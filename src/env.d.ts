@@ -12,6 +12,11 @@ interface CloudflareEnv {
   PUBLIC_SITE_URL: string;
   TURNSTILE_SECRET_KEY?: string;
   TURNSTILE_SITE_KEY?: string;
+  KIT_API_KEY?: string;
+  KIT_TAG_ID?: string;
+  NOTION_API_KEY?: string;
+  NOTION_DATABASE_ID?: string;
+  AI?: Ai;
 }
 
 type CloudflareRuntime = import("@astrojs/cloudflare").Runtime;

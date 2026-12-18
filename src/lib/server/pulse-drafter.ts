@@ -1,0 +1,327 @@
+type PulseDrafterEnv = Pick<
+  CloudflareEnv,
+  "FORM_DB" | "NOTION_API_KEY" | "NOTION_DATABASE_ID" | "AI"
+>;
+
+interface FeedSource {
+  label: string;
+  category: "Venture Building" | "Clinical Ops" | "Product" | "Policy";
+  url: string;
+}
+
+const CURATED_FEEDS: FeedSource[] = [
+  {
+    label: "MobiHealthNews",
+    category: "Product",
+    url: "https://news.google.com/rss/search?q=site:mobihealthnews.com&hl=en-US&gl=US&ceid=US:en",
+  },
+  {
+    label: "Digital Health (UK)",
+    category: "Clinical Ops",
+    url: "https://www.digitalhealth.net/feed/",
+  },
+  {
+    label: "npj Digital Medicine",
+    category: "Clinical Ops",
+    url: "https://www.nature.com/npjdigitalmed.rss",
+  },
+  {
+    label: "Pharmaceutical Journal UK",
+    category: "Policy",
+    url: "https://news.google.com/rss/search?q=site:pharmaceutical-journal.com&hl=en-GB&gl=GB&ceid=GB:en",
+  },
+  {
+    label: "Drug Recalls & Safety",
+    category: "Policy",
+    url: "https://news.google.com/rss/search?q=%22drug+recall%22+OR+%22medication+recall%22+OR+%22NAFDAC+recall%22&hl=en-US&gl=US&ceid=US:en",
+  },
+  {
+    label: "Nigeria Health Watch",
+    category: "Venture Building",
+    url: "https://articles.nigeriahealthwatch.com/feed/",
+  },
+  {
+    label: "Africa & Emerging Market HealthTech",
+    category: "Venture Building",
+    url: "https://news.google.com/rss/search?q=Africa+healthtech+OR+%22Nigeria+healthcare%22+OR+%22Africa+digital+health%22&hl=en-US&gl=US&ceid=US:en",
+  },
+];
+
+const DRAFT_COOLDOWN_SECONDS = 3 * 24 * 60 * 60; // Max ~2 drafts per week
+
+function decodeXmlEntities(text: string): string {
+  return text
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function extractFirstRssItem(xml: string): { title: string; link: string; summary: string } | null {
+  const itemMatch = xml.match(/<item\b[^>]*>([\s\S]*?)<\/item>/i);
+  if (!itemMatch) return null;
+  const item = itemMatch[1];
+  const titleMatch = item.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+  const linkMatch = item.match(/<link[^>]*>([\s\S]*?)<\/link>/i);
+  const descMatch = item.match(/<description[^>]*>([\s\S]*?)<\/description>/i);
+
+  const title = decodeXmlEntities(titleMatch?.[1] ?? "");
+  const link = decodeXmlEntities(linkMatch?.[1] ?? "");
+  const summary = decodeXmlEntities(descMatch?.[1] ?? "").slice(0, 1200);
+
+  if (!title || !/^https?:\/\//i.test(link)) return null;
+  return { title, link, summary };
+}
+
+interface GeneratedArticleDraft {
+  title: string;
+  category: "Venture Building" | "Clinical Ops" | "Product" | "Policy";
+  snippet: string;
+  quote: string;
+  sections: Array<{
+    heading: string;
+    paragraphs: string[];
+    checklist?: string[];
+  }>;
+  takeaways: string[];
+}
+
+async function draftWithWorkersAi(
+  ai: Ai,
+  source: { label: string; category: string; title: string; link: string; summary: string },
+): Promise<GeneratedArticleDraft | null> {
+  const prompt = `You are the editorial strategist for Synerge Health, writing for "Synerge Pulse".
+Audience: global and African pharmacy owners, healthcare operators, clinicians, healthtech builders, and investors.
+Based on this news signal, draft a sharp, practical, original briefing (never copy-paste; synthesize the operational and clinical lesson).
+
+Source publication: ${source.label}
+Headline: ${source.title}
+Summary: ${source.summary}
+URL: ${source.link}
+
+Return ONLY valid JSON (no markdown fences, no commentary) matching this exact schema:
+{
+  "title": "Crisp, authoritative article title (max 90 chars)",
+  "category": "Venture Building" | "Clinical Ops" | "Product" | "Policy",
+  "snippet": "1-2 sentence summary for article cards and SEO (max 180 chars)",
+  "quote": "One punchy pull-quote insight (max 160 chars)",
+  "sections": [
+    {
+      "heading": "Section 1 heading",
+      "paragraphs": ["Paragraph 1", "Paragraph 2"],
+      "checklist": ["Optional concise bullet 1", "Optional concise bullet 2"]
+    },
+    {
+      "heading": "Section 2 heading",
+      "paragraphs": ["Paragraph 1"]
+    }
+  ],
+  "takeaways": ["Key takeaway 1", "Key takeaway 2", "Key takeaway 3"]
+}`;
+
+  const result = (await ai.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast" as any, {
+    messages: [
+      { role: "system", content: "You output strictly valid JSON with no markdown code fences." },
+      { role: "user", content: prompt },
+    ],
+    max_tokens: 1400,
+    temperature: 0.4,
+  })) as { response?: string };
+
+  const rawText = result?.response?.trim();
+  if (!rawText) return null;
+
+  const cleaned = rawText
+    .replace(/^```(?:json)?\s*/i, "")
+    .replace(/\s*```$/i, "")
+    .trim();
+  const jsonStart = cleaned.indexOf("{");
+  const jsonEnd = cleaned.lastIndexOf("}");
+  if (jsonStart === -1 || jsonEnd === -1) return null;
+
+  try {
+    const parsed = JSON.parse(cleaned.slice(jsonStart, jsonEnd + 1)) as GeneratedArticleDraft;
+    if (!parsed.title || !Array.isArray(parsed.sections) || parsed.sections.length === 0) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+async function createNotionDraftPage(
+  notionKey: string,
+  databaseId: string,
+  draft: GeneratedArticleDraft,
+  source: { label: string; link: string },
+): Promise<string | null> {
+  const children: any[] = [
+    {
+      object: "block",
+      type: "callout",
+      callout: {
+        rich_text: [
+          {
+            type: "text",
+            text: {
+              content: `AI-drafted from ${source.label}. Review facts, add your Synerge perspective, delete this callout, and flip Status to Published.`,
+            },
+          },
+        ],
+        icon: { emoji: "🤖" },
+      },
+    },
+  ];
+
+  for (const section of draft.sections) {
+    children.push({
+      object: "block",
+      type: "heading_2",
+      heading_2: { rich_text: [{ type: "text", text: { content: section.heading } }] },
+    });
+    for (const p of section.paragraphs ?? []) {
+      children.push({
+        object: "block",
+        type: "paragraph",
+        paragraph: { rich_text: [{ type: "text", text: { content: p } }] },
+      });
+    }
+    for (const item of section.checklist ?? []) {
+      children.push({
+        object: "block",
+        type: "bulleted_list_item",
+        bulleted_list_item: { rich_text: [{ type: "text", text: { content: item } }] },
+      });
+    }
+  }
+
+  children.push({
+    object: "block",
+    type: "heading_2",
+    heading_2: { rich_text: [{ type: "text", text: { content: "Key Takeaways" } }] },
+  });
+  for (const takeaway of draft.takeaways ?? []) {
+    children.push({
+      object: "block",
+      type: "bulleted_list_item",
+      bulleted_list_item: { rich_text: [{ type: "text", text: { content: takeaway } }] },
+    });
+  }
+
+  children.push({
+    object: "block",
+    type: "heading_2",
+    heading_2: { rich_text: [{ type: "text", text: { content: "References" } }] },
+  });
+  children.push({
+    object: "block",
+    type: "bulleted_list_item",
+    bulleted_list_item: {
+      rich_text: [{ type: "text", text: { content: source.label, link: { url: source.link } } }],
+    },
+  });
+
+  const allowedCategories = new Set(["Venture Building", "Clinical Ops", "Product", "Policy"]);
+  const category = allowedCategories.has(draft.category) ? draft.category : "Venture Building";
+  const todayIso = new Date().toISOString().slice(0, 10);
+
+  const res = await fetch("https://api.notion.com/v1/pages", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${notionKey}`,
+      "Notion-Version": "2022-06-28",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      parent: { database_id: databaseId },
+      properties: {
+        Title: { title: [{ text: { content: draft.title } }] },
+        Status: { select: { name: "Draft" } },
+        Category: { select: { name: category } },
+        Author: { rich_text: [{ text: { content: "Editorial Team" } }] },
+        Role: { rich_text: [{ text: { content: "Editorial Team" } }] },
+        Snippet: { rich_text: [{ text: { content: draft.snippet ?? "" } }] },
+        "Pull Quote": { rich_text: [{ text: { content: draft.quote ?? "" } }] },
+        "Published Date": { date: { start: todayIso } },
+      },
+      children: children.slice(0, 95),
+    }),
+  });
+
+  if (!res.ok) {
+    console.error("Notion draft creation failed", { status: res.status });
+    return null;
+  }
+  const page = (await res.json()) as { id?: string };
+  return page.id ?? null;
+}
+
+export async function runScheduledPulseDrafting(env: PulseDrafterEnv, force = false): Promise<{ drafted: boolean }> {
+  const ai = env.AI;
+  const notionKey = env.NOTION_API_KEY?.trim();
+  const databaseId = env.NOTION_DATABASE_ID?.trim();
+  if (!ai || !notionKey || !databaseId) return { drafted: false };
+
+  const now = Math.floor(Date.now() / 1_000);
+  if (!force) {
+    const latest = await env.FORM_DB.prepare(
+      `SELECT created_at FROM pulse_draft_sources ORDER BY created_at DESC LIMIT 1`,
+    ).first<{ created_at: number }>();
+    if (latest && now - latest.created_at < DRAFT_COOLDOWN_SECONDS) {
+      return { drafted: false };
+    }
+  }
+
+  const startIndex = Math.floor(now / 86_400) % CURATED_FEEDS.length;
+  for (let offset = 0; offset < CURATED_FEEDS.length; offset++) {
+    const feed = CURATED_FEEDS[(startIndex + offset) % CURATED_FEEDS.length];
+    try {
+      const feedRes = await fetch(feed.url, {
+        headers: { "User-Agent": "SynergePulseBot/1.0 (+https://synergehealth.com)" },
+      });
+      if (!feedRes.ok) continue;
+
+      const xml = await feedRes.text();
+      const item = extractFirstRssItem(xml);
+      if (!item) continue;
+
+      const exists = await env.FORM_DB.prepare(
+        `SELECT 1 FROM pulse_draft_sources WHERE url = ?`,
+      )
+        .bind(item.link)
+        .first();
+      if (exists) continue;
+
+      const draft = await draftWithWorkersAi(ai, {
+        label: feed.label,
+        category: feed.category,
+        ...item,
+      });
+      if (!draft) continue;
+
+      const notionPageId = await createNotionDraftPage(notionKey, databaseId, draft, {
+        label: feed.label,
+        link: item.link,
+      });
+      if (!notionPageId) continue;
+
+      await env.FORM_DB.prepare(
+        `INSERT OR IGNORE INTO pulse_draft_sources (url, notion_page_id, created_at) VALUES (?, ?, ?)`,
+      )
+        .bind(item.link, notionPageId, now)
+        .run();
+
+      return { drafted: true };
+    } catch {
+      continue;
+    }
+  }
+
+  return { drafted: false };
+}
